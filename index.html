@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Happy Birthday ✨</title>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;700;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;700;900&family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root { 
@@ -209,12 +209,12 @@
         .clay-shadow {
             position: absolute;
             left: 50%;
-            bottom: 14px;
-            width: 186px;
-            height: 36px;
+            bottom: 18px;
+            width: 172px;
+            height: 28px;
             transform: translateX(-50%);
             border-radius: 50%;
-            background: radial-gradient(ellipse at center, rgba(71, 6, 9, 0.28) 0%, rgba(110, 10, 22, 0.12) 52%, transparent 74%);
+            background: radial-gradient(ellipse at center, rgba(71, 6, 9, 0.22) 0%, rgba(110, 10, 22, 0.08) 54%, transparent 74%);
             filter: blur(11px);
             pointer-events: none;
             will-change: transform, opacity;
@@ -235,7 +235,7 @@
         .clay-closed {
             z-index: 8;
             opacity: 1;
-            filter: drop-shadow(0 16px 22px rgba(62, 11, 20, 0.22));
+            filter: drop-shadow(0 12px 18px rgba(62, 11, 20, 0.16));
         }
 
         .clay-unpack-layer {
@@ -587,183 +587,88 @@
             font-weight: 800;
         }
 
-        .flip-wishes {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 9px;
-            margin: 0 0 22px;
+        /* Sleek Floating Audio Widget (no text, visible only on #p3) */
+        .floating-music {
+            position: fixed;
+            bottom: 22px;
+            left: 22px;
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transform: translate3d(0, 16px, 0) scale(0.88);
+            transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
         }
 
-        .flip-title {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin: 0 auto 14px;
-            padding: 8px 22px;
-            border-radius: 999px;
-            color: var(--ink-black);
-            font-weight: 900;
-            background: rgba(255, 251, 246, 0.82);
-            border: 1px solid rgba(110, 10, 22, 0.28);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 18px rgba(62, 11, 20, 0.08);
-        }
-
-        .wish-card {
-            position: relative;
-            height: 112px;
-            border: 0;
-            padding: 0;
-            border-radius: 22px;
-            background: transparent;
-            cursor: pointer;
-            color: var(--ink-black);
-            perspective: 900px;
-            font-family: inherit;
-        }
-
-        .wish-face {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 12px;
-            border-radius: 22px;
-            border: 1px solid rgba(110, 10, 22, 0.24);
-            backface-visibility: hidden;
-            transition: transform .75s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 10px 22px rgba(62, 11, 20, 0.10);
-        }
-
-        .wish-front {
-            background:
-                radial-gradient(circle at 50% 0%, rgba(110, 10, 22, 0.08), transparent 56%),
-                linear-gradient(145deg, rgba(255, 251, 246, 0.92), rgba(235, 221, 204, 0.86));
-            color: var(--burgundy-deep);
-            font-weight: 900;
-            font-size: 1.5rem;
-        }
-
-        .wish-back {
-            transform: rotateY(180deg);
-            background:
-                radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.16), transparent 52%),
-                linear-gradient(145deg, var(--burgundy-rich), var(--burgundy-deep));
-            color: #fffaf4;
-            border-color: rgba(71, 6, 9, 0.5);
-            font-weight: 900;
-            font-size: clamp(.95rem, 4vw, 1.28rem);
-            line-height: 1.45;
-            text-align: center;
-        }
-
-        .wish-card.flipped .wish-front {
-            transform: rotateY(180deg);
-        }
-
-        .wish-card.flipped .wish-back {
-            transform: rotateY(360deg);
-        }
-
-        .wish-card:nth-child(4) .wish-back {
-            font-size: clamp(.72rem, 3vw, .92rem);
-            line-height: 1.35;
-            padding: 9px;
-        }
-
-        .memory-music {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 14px;
-            margin: 0 0 24px;
-            border-radius: 24px;
-            border: 1px solid rgba(110, 10, 22, 0.2);
-            background: rgba(255, 251, 246, 0.82);
-            text-align: right;
-            color: var(--ink-black);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 18px rgba(62, 11, 20, 0.08);
+        .floating-music.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate3d(0, 0, 0) scale(1);
         }
 
         .music-toggle {
-            width: 54px;
-            height: 54px;
-            border: 0;
+            position: relative;
+            width: 56px;
+            height: 56px;
+            border: 1.5px solid rgba(255, 248, 240, 0.45);
             border-radius: 50%;
             display: grid;
             place-items: center;
             color: #fffaf4;
-            background: linear-gradient(135deg, var(--burgundy-rich), var(--burgundy-deep));
-            box-shadow: 0 8px 20px rgba(71, 6, 9, 0.32);
+            background: linear-gradient(145deg, var(--burgundy-rich), var(--burgundy-deep));
+            box-shadow: 0 12px 28px rgba(71, 6, 9, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
             cursor: pointer;
-            flex: 0 0 auto;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
         }
 
-        .music-meta strong {
+        .music-toggle:hover {
+            transform: scale(1.07);
+            box-shadow: 0 15px 32px rgba(71, 6, 9, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        .music-toggle:active {
+            transform: scale(0.94);
+        }
+
+        .music-toggle svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
             display: block;
-            font-size: 15px;
-            margin-bottom: 4px;
-            color: var(--ink-black);
         }
 
-        .music-meta span {
-            color: var(--ink-muted);
-            font-size: 11px;
-            font-weight: 700;
+        .music-toggle::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2px solid rgba(110, 10, 22, 0.42);
+            opacity: 0;
+            pointer-events: none;
+            will-change: transform, opacity;
         }
 
-        .photos-title {
-            margin: 6px 0 16px;
-            font-family: 'Amiri', serif;
-            font-size: 2rem;
-            color: var(--ink-black);
-            text-shadow: none;
+        .music-toggle.is-playing::after {
+            animation: musicRingPulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         }
 
-        .photo-gallery {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            margin-bottom: 22px;
-        }
-
-        .photo-card {
-            overflow: hidden;
-            border-radius: 26px;
-            padding: 9px;
-            border: 1px solid rgba(110, 10, 22, 0.18);
-            background: rgba(255, 252, 247, 0.88);
-            box-shadow: 0 14px 30px rgba(62, 11, 20, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-        }
-
-        .photo-card img {
-            width: 100%;
-            display: block;
-            border-radius: 19px;
-            max-height: 430px;
-            object-fit: cover;
-            object-position: center;
-        }
-
-        .photo-card p {
-            margin: 12px 6px 6px;
-            color: var(--ink-black);
-            font-weight: 800;
-            line-height: 1.7;
+        @keyframes musicRingPulse {
+            0%   { transform: scale(0.96); opacity: 0.7; }
+            100% { transform: scale(1.36); opacity: 0; }
         }
 
         .birthday-message {
             display: none;
-            margin-top: 22px;
-            padding: 22px 18px;
-            border-radius: 26px;
-            background: rgba(255, 251, 246, 0.90);
+            margin-top: 24px;
+            padding: 28px 22px 30px;
+            border-radius: 28px;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(110, 10, 22, 0.05), transparent 52%),
+                rgba(255, 252, 247, 0.92);
             border: 1px solid rgba(110, 10, 22, 0.22);
             text-align: right;
-            line-height: 1.95;
             color: var(--ink-black);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 14px 30px rgba(62, 11, 20, 0.10);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 36px rgba(62, 11, 20, 0.11);
         }
 
         .birthday-message.show {
@@ -771,24 +676,97 @@
             animation: slideUpFade .65s ease both;
         }
 
-        .birthday-message h3 {
-            margin: 0 0 12px;
+        .letter-en-title {
+            margin: 0 0 8px;
+            font-family: 'Playfair Display', 'Amiri', serif;
+            font-size: clamp(1.35rem, 5.2vw, 1.75rem);
+            font-weight: 700;
             color: var(--burgundy-deep);
             text-align: center;
+            letter-spacing: 0.01em;
+            line-height: 1.35;
+            direction: ltr;
         }
 
-        .birthday-message p {
-            margin: 0;
-            font-size: 14px;
-            color: var(--ink-black);
-        }
-
-        .english-wish {
-            display: block;
-            margin-top: 16px;
+        .letter-en-sub {
+            margin: 0 0 16px;
+            font-family: 'Playfair Display', 'Amiri', serif;
+            font-style: italic;
+            font-size: clamp(0.95rem, 3.6vw, 1.08rem);
+            font-weight: 600;
             color: var(--burgundy-main);
             text-align: center;
-            font-weight: 900;
+            line-height: 1.75;
+            direction: ltr;
+        }
+
+        .letter-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 14px auto 18px;
+            width: 62%;
+            color: var(--burgundy-main);
+            font-size: 0.8rem;
+            opacity: 0;
+            transform: scaleX(0.6);
+            transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .letter-divider.is-shown {
+            opacity: 1;
+            transform: scaleX(1);
+        }
+
+        .letter-divider::before,
+        .letter-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(110, 10, 22, 0.38), transparent);
+        }
+
+        .letter-ar-body {
+            margin: 0;
+            font-family: 'Amiri', serif;
+            font-size: clamp(1.16rem, 4.4vw, 1.34rem);
+            line-height: 2.18;
+            color: var(--ink-black);
+            text-align: right;
+            white-space: pre-wrap;
+        }
+
+        .letter-en-closing {
+            margin: 20px 0 0;
+            font-family: 'Playfair Display', 'Amiri', serif;
+            font-style: italic;
+            font-size: clamp(1.18rem, 4.5vw, 1.42rem);
+            font-weight: 700;
+            color: var(--burgundy-deep);
+            text-align: center;
+            direction: ltr;
+        }
+
+        .typing-caret {
+            display: inline-block;
+            width: 2px;
+            height: 1.05em;
+            margin-inline-start: 3px;
+            background: var(--burgundy-main);
+            vertical-align: -0.14em;
+            border-radius: 2px;
+            animation: caretBlink 0.72s steps(2, start) infinite;
+        }
+
+        @keyframes caretBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        #p3 .unlock-btn.is-opened,
+        .unlock-btn.is-opened {
+            display: none;
         }
 
         @media (max-width: 420px) {
@@ -805,17 +783,19 @@
                 border-radius: 18px;
             }
 
-            .flip-wishes {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 7px;
+            .floating-music {
+                bottom: 16px;
+                left: 16px;
             }
 
-            .wish-card {
-                height: 98px;
+            .music-toggle {
+                width: 50px;
+                height: 50px;
             }
 
-            .wish-back {
-                font-size: .92rem;
+            .music-toggle svg {
+                width: 20px;
+                height: 20px;
             }
         }
 
@@ -861,14 +841,14 @@
             }
 
             #p3.birthday-page {
-                width: min(92vw, 1020px);
-                max-width: 1020px;
+                width: min(92vw, 860px);
+                max-width: 860px;
                 height: 92vh;
-                padding-top: 28px;
+                padding-top: 34px;
             }
 
             .birthday-shell {
-                padding: 36px 34px 48px;
+                padding: 40px 38px 46px;
                 border-radius: 40px;
             }
 
@@ -878,13 +858,13 @@
 
             .counter-origin {
                 font-size: 14px;
-                margin-bottom: 24px;
+                margin-bottom: 26px;
             }
 
             .age-counter-grid {
                 grid-template-columns: repeat(6, minmax(0, 1fr));
                 gap: 12px;
-                margin-bottom: 28px;
+                margin-bottom: 30px;
             }
 
             .age-tile {
@@ -907,114 +887,34 @@
                 font-size: 12.5px;
             }
 
-            .flip-wishes {
-                max-width: 760px;
-                margin: 0 auto 28px;
-                gap: 14px;
-            }
-
-            .wish-card {
-                height: 128px;
-            }
-
-            .wish-card:hover .wish-front {
-                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 28px rgba(62, 11, 20, 0.16);
-            }
-
-            .memory-music {
-                max-width: 520px;
-                margin: 0 auto 30px;
-                padding: 16px 22px;
-                border-radius: 28px;
+            .floating-music {
+                bottom: 28px;
+                left: 28px;
             }
 
             .music-toggle {
-                width: 58px;
-                height: 58px;
-                transition: transform 0.2s ease, box-shadow 0.2s ease;
-            }
-
-            .music-toggle:hover {
-                transform: scale(1.06);
-                box-shadow: 0 10px 24px rgba(71, 6, 9, 0.4);
-            }
-
-            .music-meta strong {
-                font-size: 17px;
-            }
-
-            .photos-title {
-                font-size: 2.35rem;
-                margin-bottom: 22px;
-            }
-
-            .photo-gallery {
-                display: flex;
-                flex-direction: row;
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 20px;
-                margin-bottom: 30px;
-            }
-
-            .photo-card {
-                width: calc(50% - 10px);
-                padding: 11px;
-                border-radius: 26px;
-                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-            }
-
-            .photo-card:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 20px 38px rgba(62, 11, 20, 0.16);
-            }
-
-            .photo-card img {
-                height: 290px;
-                max-height: 290px;
-                object-fit: cover;
-                object-position: center 22%;
-            }
-
-            .photo-card p {
-                font-size: 14.5px;
-                margin: 14px 8px 6px;
+                width: 60px;
+                height: 60px;
             }
 
             #p3 .unlock-btn {
                 display: block;
-                max-width: 420px;
-                margin: 14px auto 0;
-                padding: 17px 28px;
+                max-width: 340px;
+                margin: 8px auto 0;
+                padding: 16px 28px;
                 font-size: 1.08rem;
             }
 
             .birthday-message {
-                max-width: 780px;
-                margin: 28px auto 0;
-                padding: 30px 32px;
-                border-radius: 30px;
+                max-width: 740px;
+                margin: 26px auto 0;
+                padding: 36px 38px 38px;
+                border-radius: 32px;
             }
 
-            .birthday-message h3 {
-                font-size: 1.55rem;
-                margin-bottom: 16px;
-            }
-
-            .birthday-message p {
-                font-size: 16px;
-                line-height: 2.05;
-            }
-        }
-
-        @media (min-width: 1024px) {
-            .photo-card {
-                width: calc(33.333% - 14px);
-            }
-
-            .photo-card img {
-                height: 270px;
-                max-height: 270px;
+            .letter-ar-body {
+                font-size: 1.38rem;
+                line-height: 2.22;
             }
         }
     </style>
@@ -1065,10 +965,10 @@
         </div>
     </section>
 
-    <section id="p3" class="page birthday-page" style="overflow-y: auto; padding-top: 20px;">
+    <section id="p3" class="page birthday-page" style="overflow-y: auto; padding-top: 24px;">
         <div class="birthday-shell">
             <h2 class="birthday-title">🙈❤️عمر الكتكوته</h2>
-            <p class="counter-origin">من 2002/7/7 لحد دلوقتي</p>
+            <p class="counter-origin">من 2011/12/17 لحد دلوقتي</p>
 
             <div class="age-counter-grid" aria-label="عداد العمر">
                 <div class="age-tile"><strong id="ageYears">0</strong><span>سنة</span></div>
@@ -1079,79 +979,24 @@
                 <div class="age-tile"><strong id="ageSeconds">0</strong><span>ثانية</span></div>
             </div>
 
-            <div class="flip-title">اضغطي هنا</div>
-            <div class="flip-wishes" aria-label="كروت تهنئة">
-                <button class="wish-card" type="button" onclick="this.classList.toggle('flipped')">
-                    <span class="wish-face wish-front">1</span>
-                    <span class="wish-face wish-back">كل</span>
-                </button>
-                <button class="wish-card" type="button" onclick="this.classList.toggle('flipped')">
-                    <span class="wish-face wish-front">2</span>
-                    <span class="wish-face wish-back">سنه</span>
-                </button>
-                <button class="wish-card" type="button" onclick="this.classList.toggle('flipped')">
-                    <span class="wish-face wish-front">3</span>
-                    <span class="wish-face wish-back">وانتي</span>
-                </button>
-                <button class="wish-card" type="button" onclick="this.classList.toggle('flipped')">
-                    <span class="wish-face wish-front">4</span>
-                    <span class="wish-face wish-back">🙈❤️طيبه ي بسبوستي</span>
-                </button>
-            </div>
-
-            <div class="memory-music">
-                <button class="music-toggle" type="button" onclick="toggleBirthdaySong()" aria-label="تشغيل أو إيقاف الموسيقى">
-                    <span id="birthdayMusicIcon">⏸</span>
-                </button>
-                <div class="music-meta">
-                    <strong>🙈❤️💋 بسبوستي</strong>
-                </div>
-                <audio id="birthdaySong" loop preload="none" src="./birthday-song.mp3"></audio>
-            </div>
-
-            <h3 class="photos-title">🙈❤️صورنا</h3>
-            <div class="photo-gallery">
-                <div class="photo-card">
-                    <img src="./photo-1.webp" alt="صورة ذكرى 1" loading="lazy" decoding="async">
-                    <p>كل لحظة معاكي بتبقى ذكرى حلوة في القلب.</p>
-                </div>
-                <div class="photo-card">
-                    <img src="./photo-2.webp" alt="صورة ذكرى 2" loading="lazy" decoding="async">
-                    <p>ضحكتك لوحدها عيد، ووجودك أحلى هدية.</p>
-                </div>
-                <div class="photo-card">
-                    <img src="./photo-3.webp" alt="صورة ذكرى 3" loading="lazy" decoding="async">
-                    <p>معاكي كل حاجة بتبقى أهدى وأجمل.</p>
-                </div>
-                <div class="photo-card">
-                    <img src="./photo-4.webp" alt="صورة ذكرى 4" loading="lazy" decoding="async">
-                    <p>انتي الحتة الدافية اللي بتهون أي يوم.</p>
-                </div>
-                <div class="photo-card">
-                    <img src="./photo-5.webp" alt="صورة ذكرى 5" loading="lazy" decoding="async">
-                    <p>كل صورة لينا ليها حكاية، وكل حكاية ليها مكانها جوايا.</p>
-                </div>
-                <div class="photo-card">
-                    <img src="./photo-6.webp" alt="صورة ذكرى 6" loading="lazy" decoding="async">
-                    <p>بحب تفاصيلك الصغيرة قبل الكبيرة يا أجمل صدفة.</p>
-                </div>
-                <div class="photo-card">
-                    <img src="./photo-7.webp" alt="صورة ذكرى 7" loading="lazy" decoding="async">
-                    <p>وجودك في حياتي هو المعنى الحلو لكل يوم.</p>
-                </div>
-            </div>
-
-            <button class="unlock-btn" onclick="showBirthdayMessage()">دوسي هنا ي بطه 🙈❤️</button>
+            <button class="unlock-btn" id="openLetterBtn" type="button" onclick="showBirthdayMessage()">دوسي هنا</button>
 
             <div id="finalContent" class="birthday-message" aria-live="polite">
-                <h3>رسالة من قلبي.. ❤️</h3>
-                <p>
-                    عيد ميلاد بنوتي وحبيبت ايامي وكل ما ليا، انهارده عيد ميلاد اعز ما ليا 🥹💞 معايا افضل واحن حبيب ف الدنيا كلها اول حاجه كده انا عندي كلام كتير اوي عايز اقولهولك، وانا لو اتكلمت من هنا للسنة الي جاية مش عرف اوفيلك حقك بجد 🥹❤️ عايز اقولك انك انتي احلي حاجه حصلت في حياتي وانك اجمل و احن بنوته في الدنيا كلها بجد 🥹❤️، اول مره اتكلم فيها ف السنتين دول والشهر واليوم وكل كلمه كانت بيني وبينك كل ده هفضل فاكرو ومش ناسيه ابدا عايز اقولك كل سنه وانتي غيرهم كل سنه وانتي ترجمه لكل حاجه بتحصل في حياتي بجد يا نن عيوني، 🥹♥️ كل سنه وانتي حاجه بعجز عن وصفها كل سنه واحنا سند وضهر لبعض 🥰 ومتزعليش مني لو بقولك اعملي كدا ومتعمليش كدا ده والله خوفا عليكي يا نور عيني انتي اجمل واحسن واحده في الدنيا ومطلعتش غير بيكي انتي من وسط ناس كتير اوي وكل سنه وانتي طيبه وكل سنه وانتي معايا وسنه سعيده علينا يارب والعمر كله مع بعض وحابب اقولك ع شويه حاجات في قلبي كدا 🥹♥ حبيت اقولك ان دي اجمل سنتين تعدي عليا بوجوديك وان شاء الله كل السنين الجايه مع بعض وحابب اقولك مش ندمان ولا هندم اني اختارتك شريكه ل حياتي نفسي اوريكي انا قد ايه حبي ليكي ونفسي اوريكي انا ممكن اضحي بايه علشانك وعلشان تبقى ليا دايما ببقى شايفك مختلفه عن باقي البنات وبحس معاكي باحساس عمري ما هحسوا مع حد غيرك 🥹♥ ودايما واثق وعارف اني انت بتاعتي انا وبس ومستعد اعمل اي حاجه علشان ارضيكي وعلشان تفضلي معايا عايز اقولك حاجه يمكن متتخيلهاش بس انتي أكتر حد لمس قلبي من غير ما يقصد كل مره بتكلم معاكي بحس اني بهرب من تعب الدنيا ومافيها 🥹♥️ بحس اني لقيت نفسي فيكي كل تفاصيلك بتخليني اصدق ان في حب حقيقي لسه موجود بحبك لانك مش بس وجودك مريح لا انتي الأمان كله وانتي علاجي 🥹♥♥ بحبك لانك بتفهميني من غير ما اتكلم والله وبفرح اوي لما بتفهميني من اقل حاجة🥹♥️ بتطمنيني منغير ما اشرح بحبك لانك دايما السبب في ضحكتي وفي هدوني بحبك لانك علمتيني إن احب وأنا مطمن 🥹♥ بحبك لانك بقيتي الحاجه اللي بتديني معنى لكل يوم بعيشو انتي مش عاديه انتي الحياه اللي كنت مستنيها كل حياتي ضحكنا وهزارنا ونكدنا 🥲 وكل التفاصيل معاكي بتكون غير ايوه والله بجد🥹♥️ انتي جنتي وانتي سعادتي انتي الحياه والجنه اللي مقدرش مهما قولت اوصفها انتي بداية الكلام ونهايتو 🥹♥انتي اهلي وناسي في الدنيا انا في حياتي 🥹♥ وصية الرسول خلاني متأكد الدنيا دي كلها متسواش حاجه مقابل انك تكون جمبي طول العمر والعمر كله معاكي يارب🥹♥️ ألف خناقة معاكي ولا ضحكه مع غيرك ينور عيني بقيت اخاف اخسرك وبقيت بعمل كل حاجه عشان نكمل سوا ومنشمتش فينا حد 🥹♥لان وعودنا لبعض هنسعى انا وانتي سوا عشان نوفي بيها وعمرنا م نبعد عن بعض احنا بنكمل بعض والله انا حياتي كلها اتبنت معاكي انتي 🥹♥ وانتي الوحيده ال تستاهلي اني احارب الدنيا بلي فيها عشان بس اكون معاكي تحت سقف واحد 🌍♥ ونا صدقيني هسعى علي انك تكوني من نصيبي والله عشان ال لقيته وحسيته معاكي مش هلاقي ولا هحسه مع غيرك كل العمر وانتي في حياااتي كل سنه وانتي منورة دنيتي وعقبال سنين كتير واحنا مع بعض ي روح قلبي ويا اجمل كوكي في الدنيا كلها، انهارده يوم مش عادي انهارده عيد ميلادك ي احلى واجمل بنوته ف الدنيا وي يارب ضحكتك الحلوة تفضل دايما مرسومه ع وشك واشوفك مبسوطة دايمااا ياحبيبت قلب بابا انتي🥹♥️ ويعني مهمااا اتكلم عنك مفيش كلام بيوصفك يا حياتي كلها انتي 🥹♥️ كل سنه وانتي في قلبي كل سنه وانا بحبك وحبي ليكي كل يوم بيزيد🥹♥ كل سنه وانتي حياااتي 🥹♥كل سنه وانتي معايا 🥹♥كل سنه واحنا مع بعض 🥹♥ كل سنه وانتي قلبك ابيض زي ماهو 🥹♥كل سنه وانتي سعيدة ومبسوطة دايما 🥹♥ كل سنه وانتي حبيبت قلبي🥹♥ كل سنه وانتي سعادتي في الدنيا 🥹♥ كل سنه وانتي دنيتي كلها🥹♥ كل سنه وانتي مطلعة عيني 🥹♥ كل سنه وانتي طيبة يا نن عيني 🥹♥كل سنه وانتي احن واجمل بنوته ف الدنيا كلها 🥹♥ وعقبال سنين كتيره واحنا مع بعض يارب وربنا يقدرني واخليكي اسعد وحده ف الدنيا دي كلها وربنا ميحرمنيش من وجودك جنبي ونفضل دايما وسند لبعض وربنا يخليكي ليا وتحققي كل اللي نفسك فيه يارب يبسبوستي يارب انتي كل ما ليا انتي امي و حببتي وبنوتي وأهلي بجد🥹♥️ انتي دنيتي كلها 🌏♥ ربنا ميحرمني منك ابدا يارب وربنا يحفظك ليا ي اغلى من روحي 🏡🥹💍♥️♥️♥️♥️♥️♥️
-                    <span class="english-wish"><em>Happy bBirthday To The Most Beautiful Girl in The Whole World, The Most Beautiful Girl on The Entire Planet. May God Protect You For Me, my Darling, My Whole Life.</em> 🥹🌏♥♥♥♥♥♥♥♥♥♥♥♥♥♥كل سنة وانتي اجمل بنوته في الدنيا كلها♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥بحبك اوي اوي ♥♥♥♥♥♥♥♥♥♥♥♥</span>
-                </p>
+                <h3 class="letter-en-title" id="letterEnTitle"></h3>
+                <p class="letter-en-sub" id="letterEnSub"></p>
+                <div class="letter-divider" id="letterDivider" aria-hidden="true"><span>✦</span></div>
+                <p class="letter-ar-body" id="letterArBody"></p>
+                <p class="letter-en-closing" id="letterEnClosing"></p>
             </div>
         </div>
     </section>
+
+    <div class="floating-music" id="floatingMusic">
+        <button class="music-toggle" id="birthdayMusicBtn" type="button" onclick="toggleBirthdaySong()" aria-label="تشغيل أو إيقاف الموسيقى">
+            <span id="birthdayMusicIcon"></span>
+        </button>
+        <audio id="birthdaySong" loop preload="none" src="./birthday-song.mp3"></audio>
+    </div>
 
     <section id="p4" class="page" style="justify-content: center;">
         <div class="card-glass">
@@ -1331,18 +1176,18 @@
                     pts.push({ x: px, y: originY + lift + whip });
                 }
 
-                // Soft rose clay shadow under ribbon
+                // Soft velvet burgundy shadow under ribbon
                 c.beginPath();
                 pts.forEach((p, idx) => idx === 0 ? c.moveTo(p.x, p.y + 3) : c.lineTo(p.x, p.y + 3));
-                c.strokeStyle = 'rgba(175, 42, 92, 0.45)';
+                c.strokeStyle = 'rgba(56, 4, 11, 0.44)';
                 c.lineWidth = 15;
                 c.stroke();
 
-                // Main glossy rose-pink ribbon gradient matching the clay bow!
+                // Main glossy velvet-burgundy satin ribbon gradient matching the burgundy bow!
                 const grad = c.createLinearGradient(pts[0].x, pts[0].y, pts[segs].x, pts[segs].y);
-                grad.addColorStop(0, '#f35d93');
-                grad.addColorStop(0.5, '#ff86b3');
-                grad.addColorStop(1, '#e84c86');
+                grad.addColorStop(0, '#5a0712');
+                grad.addColorStop(0.5, '#9b182c');
+                grad.addColorStop(1, '#47050c');
                 c.beginPath();
                 pts.forEach((p, idx) => idx === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y));
                 c.strokeStyle = grad;
@@ -1352,7 +1197,7 @@
                 // Specular silk highlight streak down center
                 c.beginPath();
                 pts.forEach((p, idx) => idx === 0 ? c.moveTo(p.x, p.y - 2) : c.lineTo(p.x, p.y - 2));
-                c.strokeStyle = 'rgba(255, 224, 238, 0.55)';
+                c.strokeStyle = 'rgba(255, 224, 228, 0.45)';
                 c.lineWidth = 3.2;
                 c.stroke();
                 c.restore();
@@ -1732,8 +1577,12 @@
             openGiftBox(document.querySelector('.gift-stage'));
         }
 
-        const birthdayStartDate = new Date(2002, 6, 7, 0, 0, 0);
+        const birthdayStartDate = new Date(2011, 11, 17, 0, 0, 0);
         let birthdayTimer = null;
+        const floatingMusic = document.getElementById('floatingMusic');
+        const birthdayMusicBtn = document.getElementById('birthdayMusicBtn');
+        const MUSIC_PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72c0 .84.91 1.36 1.63.93l10.64-6.86a1.1 1.1 0 0 0 0-1.86L9.63 4.21A1.09 1.09 0 0 0 8 5.14z"/></svg>';
+        const MUSIC_PAUSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.6"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.6"/></svg>';
 
         function setAgeValue(id, value) {
             const element = document.getElementById(id);
@@ -1786,13 +1635,19 @@
 
         function updateBirthdayMusicIcon() {
             if (!birthdayMusicIcon || !birthdaySong) return;
-            birthdayMusicIcon.textContent = birthdaySong.paused ? '▶' : '⏸';
+            const isPaused = birthdaySong.paused;
+            birthdayMusicIcon.innerHTML = isPaused ? MUSIC_PLAY_SVG : MUSIC_PAUSE_SVG;
+            if (birthdayMusicBtn) {
+                birthdayMusicBtn.classList.toggle('is-playing', !isPaused);
+            }
         }
+        updateBirthdayMusicIcon();
 
         function startBirthdayPage() {
             updateBirthdayCounter();
             clearInterval(birthdayTimer);
             birthdayTimer = setInterval(updateBirthdayCounter, 1000);
+            if (floatingMusic) floatingMusic.classList.add('is-visible');
 
             if (birthdaySong) {
                 birthdaySong.currentTime = 0;
@@ -4363,12 +4218,105 @@
             BearsScene.triggerBlowNow();
         }
 
+        let letterTypingStarted = false;
+
+        function splitGraphemes(text) {
+            if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+                const seg = new Intl.Segmenter('ar', { granularity: 'grapheme' });
+                return Array.from(seg.segment(text), (s) => s.segment);
+            }
+            return text.match(/\p{RI}\p{RI}|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*|./gu) || Array.from(text);
+        }
+
+        function typeBirthdayMessage() {
+            const enTitleEl = document.getElementById('letterEnTitle');
+            const enSubEl = document.getElementById('letterEnSub');
+            const dividerEl = document.getElementById('letterDivider');
+            const arBodyEl = document.getElementById('letterArBody');
+            const enCloseEl = document.getElementById('letterEnClosing');
+            if (!enTitleEl || !enSubEl || !arBodyEl || !enCloseEl) return;
+
+            enTitleEl.textContent = '';
+            enSubEl.textContent = '';
+            arBodyEl.textContent = '';
+            enCloseEl.textContent = '';
+            if (dividerEl) dividerEl.classList.remove('is-shown');
+
+            const caret = document.createElement('span');
+            caret.className = 'typing-caret';
+            caret.setAttribute('aria-hidden', 'true');
+
+            const sections = [
+                {
+                    el: enTitleEl,
+                    speed: 38,
+                    text: 'Happy 15th Birthday! ❤️'
+                },
+                {
+                    el: enSubEl,
+                    speed: 24,
+                    text: 'Wishing you a year full of happiness success and beautiful achievements. May all your dreams come true!',
+                    after: () => { if (dividerEl) dividerEl.classList.add('is-shown'); }
+                },
+                {
+                    el: arBodyEl,
+                    speed: 20,
+                    text: 'كل سنة وانتي طيبة وسنة جديدة من عمرك تبدأ ويا رب تكون سنة مليانة نجاح وتوفيق وتحقيق لكل أحلامك. بما إنك بقيتي 15 سنة عايزك تهتمي بنفسك وبمستقبلك أكتر وخصوصا دراستك. خلي السنة دي بداية لمرحلة أحسن واهتمي بمذاكرتك ووقتك وحاولي دايما تكوني أفضل من نفسك كل يوم. خلي عندك هدف واضح واشتغلي عشانه ومتستسلميش لو قابلتك صعوبة أو حاجة مش سهلة. النجاح محتاج صبر واجتهاد واستمرار ومفيش تعب بيضيع طول ما انتي بتسعي وبتحاولي. عايزك يكون عندك طموح كبير وتثقي في نفسك وفي قدراتك وتسعي دايما إنك تتعلمي وتطوري من نفسك علشان في المستقبل تكوني شخصية ناجحة ومتميزة وتوصلي لمكانة كبيرة تفتخري بيها. وافتكري دايما إن مستقبلك بيتبني من دلوقتي وإن كل مجهود بتعمليه في دراستك وفي تطوير نفسك هيفرق معاكي بعدين. وعلشان كلنا مستنيين نشوفك في أحسن مكان ونشوفك من أنجح الناس وأفضلهم ونتمنى دايما تكوني فخورة بنفسك وبكل حاجة بتوصليلها. ربنا يوفقك ويكرمك ويبعد عنك أي شر ويحفظك لأهلك ويفرحهم بيكي وبنجاحك ويكتبلك مستقبلا أجمل من كل اللي بتتمنيه. كل سنة وانتي طيبة وعقبال سنين كتير كلها نجاح وتفوق وإنجازات وإن شاء الله ❤️'
+                },
+                {
+                    el: enCloseEl,
+                    speed: 44,
+                    text: 'Happy birthday 🥳'
+                }
+            ];
+
+            let sIdx = 0;
+            let tokens = splitGraphemes(sections[0].text);
+            let tIdx = 0;
+            let textNode = document.createTextNode('');
+            sections[0].el.appendChild(textNode);
+            sections[0].el.appendChild(caret);
+
+            function step() {
+                const sec = sections[sIdx];
+                if (tIdx < tokens.length) {
+                    const ch = tokens[tIdx++];
+                    textNode.nodeValue += ch;
+                    const extraPause = (ch === '.' || ch === '!' || ch === '؟') ? 130 : (ch === '،' ? 65 : 0);
+                    setTimeout(step, sec.speed + extraPause);
+                } else {
+                    if (typeof sec.after === 'function') sec.after();
+                    sIdx += 1;
+                    if (sIdx < sections.length) {
+                        const next = sections[sIdx];
+                        tokens = splitGraphemes(next.text);
+                        tIdx = 0;
+                        textNode = document.createTextNode('');
+                        next.el.appendChild(textNode);
+                        next.el.appendChild(caret);
+                        setTimeout(step, 280);
+                    } else {
+                        setTimeout(() => { caret.remove(); }, 1200);
+                    }
+                }
+            }
+            setTimeout(step, 180);
+        }
+
         function showBirthdayMessage() {
             const finalContent = document.getElementById('finalContent');
             if (!finalContent) return;
 
+            const btn = document.getElementById('openLetterBtn');
+            if (btn) btn.classList.add('is-opened');
+
             finalContent.classList.add('show');
             finalContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            if (!letterTypingStarted) {
+                letterTypingStarted = true;
+                typeBirthdayMessage();
+            }
 
             if (typeof confetti === 'function') {
                 confetti({ particleCount: 160, spread: 75, origin: { y: 0.82 }, colors: ['#560009', '#8a1120', '#b8894a', '#efe3d4'] });
@@ -4382,6 +4330,7 @@
         function goToSignature() {
             document.getElementById('p3').classList.remove('active');
             document.getElementById('p4').classList.add('active');
+            if (floatingMusic) floatingMusic.classList.remove('is-visible');
             if (birthdaySong) birthdaySong.pause();
             if (typeof confetti === 'function') {
                 confetti({ particleCount: 150, spread: 60, origin: { y: 0.8 }, colors: ['#560009', '#b8894a', '#efe3d4'] });

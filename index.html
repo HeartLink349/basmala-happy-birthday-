@@ -354,39 +354,60 @@
 
         .candle-fullscreen-stage {
             position: relative;
-            width: min(98vw, 88vh, 560px);
+            width: min(98vw, 600px);
+            aspect-ratio: 520 / 440;
+            max-height: 82dvh;
             margin: auto;
             cursor: pointer;
-            display: inline-block;
-            filter: drop-shadow(0 18px 34px rgba(62, 11, 20, 0.16));
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+            filter: drop-shadow(0 18px 28px rgba(62, 11, 20, 0.14));
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .candle-fullscreen-stage:active {
-            transform: scale(0.97);
+            transform: scale(0.985);
         }
 
-        .candle-fullscreen-stage img {
-            display: block;
+        .bears-stage-canvas {
             width: 100%;
-            height: auto;
-            user-select: none;
-            -webkit-user-drag: none;
-        }
-
-        .candle-flame {
-            position: absolute; top: 45.2%; left: 76.2%;
-            transform: translate(-50%, -100%);
-            width: 5.4%; height: 10.2%;
-            min-width: 14px; min-height: 24px;
-            background: radial-gradient(circle at bottom, #fff 12%, #ffd940 52%, #ff4f00 100%);
-            border-radius: 50% 50% 24% 24%;
-            box-shadow: 0 0 18px rgba(255, 200, 0, 0.85), 0 0 36px rgba(255, 85, 0, 0.5);
-            animation: flicker 0.1s infinite alternate;
+            height: 100%;
+            display: block;
             pointer-events: none;
         }
-        @keyframes flicker { 0% { transform: translate(-50%, -100%) scale(1); } 100% { transform: translate(-50%, -100%) scale(1.1); } }
-        .out .candle-flame { display: none; }
+
+        .p2-sound-btn {
+            position: fixed;
+            top: 38px;
+            left: 16px;
+            z-index: 30;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(110, 10, 22, 0.28);
+            background: rgba(255, 250, 244, 0.84);
+            color: var(--burgundy-deep);
+            font-size: 1.15rem;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(62, 11, 20, 0.14);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .p2-sound-btn:active {
+            transform: scale(0.92);
+        }
+
+        .p2-sound-btn.is-muted {
+            background: rgba(110, 10, 22, 0.12);
+            color: var(--ink-muted);
+        }
 
         .black-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -818,9 +839,9 @@
     </section>
 
     <section id="p2" class="page candle-fullscreen-page">
+        <button class="p2-sound-btn" id="p2SoundBtn" type="button" onclick="toggleSceneSound(event)" aria-label="التحكم في الصوت" title="كتم / تشغيل الصوت">🔊</button>
         <div class="flork-box candle-fullscreen-stage" id="candleArea" onclick="blowOut()" role="button" aria-label="انفخي في الشمعة">
-            <img src="https://files.catbox.moe/blura9.png" alt="شمعة عيد الميلاد">
-            <div class="candle-flame"></div>
+            <canvas class="bears-stage-canvas" id="bearsSceneCanvas" width="1040" height="880"></canvas>
         </div>
     </section>
 
@@ -1402,6 +1423,9 @@
             // Switch to Candle Page (#p2) right as the birthday song kicks in
             document.getElementById('p1').classList.remove('active');
             document.getElementById('p2').classList.add('active');
+            if (typeof window.startBearsBirthdayScene === 'function') {
+                window.startBearsBirthdayScene();
+            }
             initMic();
 
             if (countdownOverlay) {
@@ -1484,6 +1508,7 @@
             const giftBox = box || document.querySelector('.gift-stage');
             if (giftBox) giftBox.classList.add('opening');
             if (typeof gift3dOpenTrigger === 'function') gift3dOpenTrigger();
+            if (typeof window.unlockSceneAudio === 'function') window.unlockSceneAudio();
             playMagicUnwrapChime();
 
             // Synchronously unlock #bgAudio inside the tap gesture (muted during the 1.25s 3D untie & open show!)
@@ -1628,21 +1653,1639 @@
             } catch (e) {}
         }
 
+        /* ==================== BUBU & DUDU 7-ACT BIRTHDAY PRANK ANIMATION + CARTOON SFX ENGINE (#p2) ==================== */
+        let sceneSoundMuted = false;
+
+        const SceneSFX = (function () {
+            let ac = null;
+            function ensure() {
+                if (sceneSoundMuted) return null;
+                try {
+                    if (!ac) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (!AC) return null;
+                        ac = new AC();
+                    }
+                    if (ac.state === 'suspended') ac.resume().catch(() => {});
+                    return ac;
+                } catch (_) { return null; }
+            }
+
+            function unlock() {
+                try {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (!AC) return;
+                    if (!ac) ac = new AC();
+                    if (ac.state === 'suspended') ac.resume().catch(() => {});
+                } catch (_) {}
+            }
+
+            function step(pitch) {
+                const c = ensure(); if (!c) return;
+                const t = c.currentTime;
+                const o = c.createOscillator(), g = c.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(pitch || 260, t);
+                o.frequency.exponentialRampToValueAtTime((pitch || 260) * 1.45, t + 0.065);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(0.11, t + 0.015);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
+                o.connect(g); g.connect(c.destination);
+                o.start(t); o.stop(t + 0.09);
+            }
+
+            function pluck4() {
+                const c = ensure(); if (!c) return;
+                const t = c.currentTime;
+                const o = c.createOscillator(), g = c.createGain();
+                o.type = 'triangle';
+                o.frequency.setValueAtTime(340, t);
+                o.frequency.exponentialRampToValueAtTime(760, t + 0.13);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+                o.connect(g); g.connect(c.destination);
+                o.start(t); o.stop(t + 0.18);
+            }
+
+            function place5Sparkle() {
+                const c = ensure(); if (!c) return;
+                const t = c.currentTime;
+                [587.33, 739.99, 880, 1174.66].forEach((f, idx) => {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.type = 'sine';
+                    const st = t + idx * 0.065;
+                    o.frequency.setValueAtTime(f, st);
+                    g.gain.setValueAtTime(0.0001, st);
+                    g.gain.exponentialRampToValueAtTime(0.14, st + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.0001, st + 0.34);
+                    o.connect(g); g.connect(c.destination);
+                    o.start(st); o.stop(st + 0.36);
+                });
+            }
+
+            function blowWind() {
+                const c = ensure(); if (!c) return;
+                const dur = 0.95;
+                const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1);
+                const src = c.createBufferSource(); src.buffer = buf;
+                const flt = c.createBiquadFilter();
+                flt.type = 'bandpass';
+                const t = c.currentTime;
+                flt.frequency.setValueAtTime(620, t);
+                flt.frequency.exponentialRampToValueAtTime(1250, t + 0.35);
+                flt.frequency.exponentialRampToValueAtTime(420, t + dur);
+                flt.Q.value = 2.4;
+                const g = c.createGain();
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(0.24, t + 0.16);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                src.connect(flt); flt.connect(g); g.connect(c.destination);
+                src.start(t); src.stop(t + dur);
+            }
+
+            function yoink() {
+                const c = ensure(); if (!c) return;
+                const t = c.currentTime;
+                const o = c.createOscillator(), g = c.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(300, t);
+                o.frequency.exponentialRampToValueAtTime(1180, t + 0.16);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(0.20, t + 0.025);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+                o.connect(g); g.connect(c.destination);
+                o.start(t); o.stop(t + 0.20);
+            }
+
+            function splatBoing() {
+                const c = ensure(); if (!c) return;
+                const t = c.currentTime;
+                // Wet cartoon cream splat noise burst
+                const dur = 0.26;
+                const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.065));
+                const src = c.createBufferSource(); src.buffer = buf;
+                const flt = c.createBiquadFilter(); flt.type = 'lowpass';
+                flt.frequency.setValueAtTime(1600, t); flt.frequency.exponentialRampToValueAtTime(220, t + dur);
+                const ng = c.createGain(); ng.gain.setValueAtTime(0.42, t); ng.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                src.connect(flt); flt.connect(ng); ng.connect(c.destination);
+                src.start(t); src.stop(t + dur);
+
+                // Juicy cartoon boing wobble!
+                const o = c.createOscillator(), g = c.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(190, t);
+                o.frequency.exponentialRampToValueAtTime(480, t + 0.09);
+                o.frequency.exponentialRampToValueAtTime(240, t + 0.19);
+                o.frequency.exponentialRampToValueAtTime(390, t + 0.29);
+                o.frequency.exponentialRampToValueAtTime(270, t + 0.42);
+                g.gain.setValueAtTime(0.001, t);
+                g.gain.exponentialRampToValueAtTime(0.24, t + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.44);
+                o.connect(g); g.connect(c.destination);
+                o.start(t); o.stop(t + 0.45);
+            }
+
+            function giggle() {
+                const c = ensure(); if (!c) return;
+                const t = c.currentTime;
+                [660, 780, 690, 860, 740].forEach((f, i) => {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.type = 'sine';
+                    const st = t + i * 0.085;
+                    o.frequency.setValueAtTime(f, st);
+                    o.frequency.exponentialRampToValueAtTime(f * 1.18, st + 0.055);
+                    g.gain.setValueAtTime(0.0001, st);
+                    g.gain.exponentialRampToValueAtTime(0.14, st + 0.015);
+                    g.gain.exponentialRampToValueAtTime(0.0001, st + 0.075);
+                    o.connect(g); g.connect(c.destination);
+                    o.start(st); o.stop(st + 0.08);
+                });
+            }
+
+            function steamAngry() {
+                const c = ensure(); if (!c) return;
+                const t = c.currentTime;
+                const o = c.createOscillator(), g = c.createGain();
+                o.type = 'sawtooth';
+                const flt = c.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1100; flt.Q.value = 4;
+                o.frequency.setValueAtTime(520, t);
+                o.frequency.exponentialRampToValueAtTime(920, t + 0.24);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(0.09, t + 0.04);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+                o.connect(flt); flt.connect(g); g.connect(c.destination);
+                o.start(t); o.stop(t + 0.30);
+            }
+
+            return { unlock, step, pluck4, place5Sparkle, blowWind, yoink, splatBoing, giggle, steamAngry };
+        })();
+
+        window.unlockSceneAudio = () => SceneSFX.unlock();
+
+        function toggleSceneSound(e) {
+            if (e) e.stopPropagation();
+            sceneSoundMuted = !sceneSoundMuted;
+            const btn = document.getElementById('p2SoundBtn');
+            if (btn) {
+                btn.textContent = sceneSoundMuted ? '🔇' : '🔊';
+                btn.classList.toggle('is-muted', sceneSoundMuted);
+            }
+            if (audio) {
+                audio.muted = sceneSoundMuted;
+            }
+            if (!sceneSoundMuted) SceneSFX.unlock();
+        }
+
+        const BearsScene = (function () {
+            const canvasEl = document.getElementById('bearsSceneCanvas');
+            if (!canvasEl) return null;
+            const ctx = canvasEl.getContext('2d');
+            const LW = 520, LH = 440;
+            const GROUND_Y = 352;
+            const INK = '#4C2721';
+
+            if (!CanvasRenderingContext2D.prototype.roundRect) {
+                CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+                    const rad = Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+                    this.moveTo(x + rad, y);
+                    this.arcTo(x + w, y, x + w, y + h, rad);
+                    this.arcTo(x + w, y + h, x, y + h, rad);
+                    this.arcTo(x, y + h, x, y, rad);
+                    this.arcTo(x, y, x + w, y, rad);
+                    this.closePath();
+                    return this;
+                };
+            }
+
+            let rafId = null;
+            let running = false;
+            let phase = 'IDLE'; // INTRO_SOLO -> BROWN_ENTER -> SWAP_4_TO_5 -> READY_TO_BLOW -> BLOWING -> PRANK -> CHASE -> DONE
+            let phaseStart = 0;
+            let sceneStart = 0;
+            let pendingBlow = false;
+            let sfxFlags = {};
+            let lastStepTick = -1;
+            let lastRunTick = -1;
+            let shakeAmp = 0;
+
+            let smokeParticles = [];
+            let creamDroplets = [];
+            let sparkles = [];
+            let dustClouds = [];
+
+            function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+            function lerp(a, b, t) { return a + (b - a) * clamp01(t); }
+            function easeOut(t) { const x = clamp01(t); return 1 - Math.pow(1 - x, 3); }
+            function easeInOut(t) { const x = clamp01(t); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+            function easeBack(t) { const x = clamp01(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+
+            function resizeCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+                canvasEl.width = Math.round(LW * dpr);
+                canvasEl.height = Math.round(LH * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            function spawnSparkles(x, y, count) {
+                const cols = ['#FFE17D', '#F9A0A2', '#A6EFDE', '#87D5FB', '#FFFFFF'];
+                for (let i = 0; i < count; i++) {
+                    const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                    const sp = 42 + Math.random() * 78;
+                    sparkles.push({
+                        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20,
+                        life: 0, maxLife: 0.65 + Math.random() * 0.35,
+                        size: 5 + Math.random() * 6, color: cols[i % cols.length]
+                    });
+                }
+            }
+
+            function spawnCreamBurst(x, y) {
+                const cols = ['#FFFFFF', '#F9A0A2', '#FFE6EE', '#FFD972', '#87D5FB'];
+                for (let i = 0; i < 28; i++) {
+                    const a = Math.random() * Math.PI * 2;
+                    const sp = 75 + Math.random() * 175;
+                    creamDroplets.push({
+                        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 55,
+                        r: 3.5 + Math.random() * 7.5, life: 0, maxLife: 0.72 + Math.random() * 0.35,
+                        color: cols[i % cols.length]
+                    });
+                }
+            }
+
+            function spawnDust(x, y, dir) {
+                dustClouds.push({
+                    x, y, vx: -dir * (25 + Math.random() * 35), vy: -(12 + Math.random() * 20),
+                    r: 6 + Math.random() * 7, life: 0, maxLife: 0.42 + Math.random() * 0.2
+                });
+            }
+
+            function spawnSmoke(x, y) {
+                smokeParticles.push({
+                    x: x + (Math.random() - 0.5) * 6,
+                    y,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: -(28 + Math.random() * 22),
+                    r: 4 + Math.random() * 5,
+                    phase: Math.random() * Math.PI * 2,
+                    life: 0,
+                    maxLife: 1.15 + Math.random() * 0.45
+                });
+            }
+
+            // Crisp Kawaii Number Candle ('1', '4', '5') with thick #4C2721 outline & animated flame
+            function drawNumberCandle(x, y, digit, opts) {
+                const { flameOn = true, flameScale = 1, windBend = 0, rot = 0, scale = 1, time = 0 } = opts || {};
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rot);
+                ctx.scale(scale, scale);
+
+                // Little candle base pin
+                ctx.strokeStyle = INK;
+                ctx.lineWidth = 3.2;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, 2);
+                ctx.lineTo(0, -4);
+                ctx.stroke();
+
+                // Wick on top of number
+                const wickTop = -35;
+                ctx.strokeStyle = INK;
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(0, -28);
+                ctx.lineTo(0, wickTop);
+                ctx.stroke();
+
+                // Bold chubby outlined birthday numeral
+                ctx.font = '900 32px "Cairo", "Arial Rounded MT Bold", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 7.5;
+                ctx.strokeStyle = INK;
+                ctx.strokeText(digit, 0, -14);
+
+                const fillCol = digit === '1' ? '#A6EFDE' : (digit === '4' ? '#FFD972' : '#FF9CB2');
+                ctx.fillStyle = fillCol;
+                ctx.fillText(digit, 0, -14);
+
+                // Cute glossy inner white dot highlight on number
+                ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                ctx.beginPath();
+                ctx.arc(-3, -21, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Flickering animated flame
+                if (flameOn && flameScale > 0.04) {
+                    const flk = Math.sin(time * 24 + (digit === '1' ? 0 : 1.9)) * 0.11;
+                    const fw = 7.2 * flameScale * (1 + flk * 0.5);
+                    const fh = 18.5 * flameScale * (1 + flk);
+                    ctx.save();
+                    ctx.translate(0, wickTop - 1);
+                    ctx.rotate(windBend * 0.95);
+
+                    // Warm glow aura
+                    const grd = ctx.createRadialGradient(0, -fh * 0.45, 1, 0, -fh * 0.45, fh * 1.4);
+                    grd.addColorStop(0, 'rgba(255, 224, 96, 0.72)');
+                    grd.addColorStop(1, 'rgba(255, 130, 30, 0)');
+                    ctx.fillStyle = grd;
+                    ctx.beginPath();
+                    ctx.arc(0, -fh * 0.45, fh * 1.4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Outer flame teardrop with crisp kawaii outline
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-fw * 1.25, -fh * 0.35, -fw * 0.85, -fh * 0.82, 0, -fh);
+                    ctx.bezierCurveTo(fw * 0.85, -fh * 0.82, fw * 1.25, -fh * 0.35, 0, 0);
+                    ctx.closePath();
+                    ctx.fillStyle = '#FF9C2A';
+                    ctx.fill();
+                    ctx.lineWidth = 2.6;
+                    ctx.strokeStyle = INK;
+                    ctx.stroke();
+
+                    // Inner bright yellow core
+                    ctx.beginPath();
+                    ctx.moveTo(0, -1.5);
+                    ctx.bezierCurveTo(-fw * 0.55, -fh * 0.32, -fw * 0.4, -fh * 0.65, 0, -fh * 0.72);
+                    ctx.bezierCurveTo(fw * 0.4, -fh * 0.65, fw * 0.55, -fh * 0.32, 0, -1.5);
+                    ctx.closePath();
+                    ctx.fillStyle = '#FFF7A8';
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                ctx.restore();
+            }
+
+            // Exact 3-tier Kawaii Birthday Cake matching reference photo (HAPPY BIRTHDAY + pink scalloped frosting!)
+            function drawCake(x, y, opts) {
+                const { rot = 0, scaleX = 1, scaleY = 1, smashed = false, holderColor = null, show1 = true, rightDigit = '4', rightOnCake = true, flameOn = true, flameScale = 1, windBend = 0, time = 0 } = opts || {};
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rot);
+                ctx.scale(scaleX, scaleY);
+
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = INK;
+                ctx.lineWidth = 4;
+
+                // White oval plate
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.ellipse(0, 20, 68, 13, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Tier 1 (Bottom wide tier)
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.roundRect(-55, -8, 110, 29, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Bottom tier pink scalloped frosting
+                ctx.fillStyle = '#F9A0A2';
+                ctx.beginPath();
+                ctx.moveTo(-55, -4);
+                ctx.quadraticCurveTo(-55, -13, -44, -13);
+                ctx.lineTo(44, -13);
+                ctx.quadraticCurveTo(55, -13, 55, -4);
+                ctx.lineTo(55, 2);
+                ctx.quadraticCurveTo(44, 9, 34, 2);
+                ctx.quadraticCurveTo(22, 10, 10, 2);
+                ctx.quadraticCurveTo(0, 11, -12, 2);
+                ctx.quadraticCurveTo(-24, 10, -35, 2);
+                ctx.quadraticCurveTo(-46, 9, -55, 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Cute colorful BIRTHDAY letters on bottom tier
+                const bWord = 'BIRTHDAY';
+                const bCols = ['#FFE680', '#9BE3B6', '#87D5FB', '#F9A0A2', '#FFE680', '#C3B1FA', '#9BE3B6', '#F9A0A2'];
+                ctx.font = '900 11.5px "Cairo", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                for (let i = 0; i < bWord.length; i++) {
+                    const lx = -41 + i * 11.7;
+                    ctx.lineWidth = 3.2;
+                    ctx.strokeStyle = INK;
+                    ctx.strokeText(bWord[i], lx, 12);
+                    ctx.fillStyle = bCols[i];
+                    ctx.fillText(bWord[i], lx, 12);
+                }
+
+                // Tier 2 (Middle tier)
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = INK;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.roundRect(-41, -34, 82, 24, 9);
+                ctx.fill();
+                ctx.stroke();
+
+                // Middle tier pink scalloped frosting
+                ctx.fillStyle = '#F9A0A2';
+                ctx.beginPath();
+                ctx.moveTo(-41, -30);
+                ctx.quadraticCurveTo(-41, -38, -32, -38);
+                ctx.lineTo(32, -38);
+                ctx.quadraticCurveTo(41, -38, 41, -30);
+                ctx.lineTo(41, -26);
+                ctx.quadraticCurveTo(31, -20, 21, -26);
+                ctx.quadraticCurveTo(10, -19, 0, -26);
+                ctx.quadraticCurveTo(-11, -19, -22, -26);
+                ctx.quadraticCurveTo(-32, -20, -41, -26);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Cute colorful HAPPY letters on middle tier
+                const hWord = 'HAPPY';
+                const hCols = ['#FFE680', '#F9A0A2', '#9BE3B6', '#87D5FB', '#FFE680'];
+                ctx.font = '900 12px "Cairo", sans-serif';
+                for (let i = 0; i < hWord.length; i++) {
+                    const lx = -26 + i * 13;
+                    ctx.lineWidth = 3.2;
+                    ctx.strokeStyle = INK;
+                    ctx.strokeText(hWord[i], lx, -16);
+                    ctx.fillStyle = hCols[i];
+                    ctx.fillText(hWord[i], lx, -16);
+                }
+
+                // Tier 3 (Top small tier)
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = INK;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.roundRect(-27, -51, 54, 15, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                // Top tier frosting cap
+                ctx.fillStyle = '#F9A0A2';
+                ctx.beginPath();
+                ctx.moveTo(-27, -47);
+                ctx.quadraticCurveTo(-27, -54, -18, -54);
+                ctx.lineTo(18, -54);
+                ctx.quadraticCurveTo(27, -54, 27, -47);
+                ctx.quadraticCurveTo(14, -41, 0, -47);
+                ctx.quadraticCurveTo(-14, -41, -27, -47);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                if (smashed) {
+                    // Funny squished cream flop on top after slapping White Bear's face!
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.ellipse(12, -46, 18, 8, 0.25, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else {
+                    // Number candles ('1' on left, '4' or '5' on right)
+                    if (show1) {
+                        drawNumberCandle(-13, -53, '1', { flameOn, flameScale, windBend, time });
+                    }
+                    if (rightOnCake && rightDigit) {
+                        drawNumberCandle(13, -53, rightDigit, { flameOn, flameScale, windBend, time });
+                    }
+                }
+
+                if (holderColor) {
+                    // Cute chubby bear paws visibly gripping the outer edges of the cake plate (leaves BIRTHDAY 100% clear!)
+                    ctx.fillStyle = holderColor;
+                    ctx.strokeStyle = INK;
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.ellipse(-64, 18, 12, 9, -0.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.ellipse(64, 18, 12, 9, 0.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            // Striped Kawaii Party Hat (Pink stripes for Brown Bear, Sky-Blue stripes for White Bear!)
+            function drawPartyHat(x, y, tilt, stripeColor) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(tilt);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(-21, 2);
+                ctx.quadraticCurveTo(0, 7, 21, 2);
+                ctx.lineTo(0, -40);
+                ctx.closePath();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fill();
+                ctx.clip();
+
+                // Horizontal cute stripes
+                ctx.fillStyle = stripeColor;
+                ctx.fillRect(-26, -34, 52, 8);
+                ctx.fillRect(-26, -18, 52, 8);
+                ctx.fillRect(-26, -3, 52, 9);
+                ctx.restore();
+
+                // Crisp outline
+                ctx.strokeStyle = INK;
+                ctx.lineWidth = 4;
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-21, 2);
+                ctx.quadraticCurveTo(0, 7, 21, 2);
+                ctx.lineTo(0, -40);
+                ctx.closePath();
+                ctx.stroke();
+
+                // Fluffy pom-pom on tip
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(0, -41, 6.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            // Dripping Pink Frosting & Whipped Cream Splat on White Bear's Face!
+            function drawCreamOnFace(amount, time) {
+                if (amount <= 0.01) return;
+                ctx.save();
+                ctx.scale(amount, amount);
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+
+                // Main pink strawberry frosting splat across nose/cheeks/forehead
+                ctx.fillStyle = '#F9A0A2';
+                ctx.strokeStyle = INK;
+                ctx.lineWidth = 3.2;
+                ctx.beginPath();
+                ctx.moveTo(-36, -6);
+                ctx.bezierCurveTo(-44, -26, -18, -36, -2, -26);
+                ctx.bezierCurveTo(16, -38, 42, -22, 34, -2);
+                ctx.bezierCurveTo(44, 14, 24, 28, 12, 18);
+                // Dripping icing drop!
+                const drip = Math.sin(time * 2.5) * 2;
+                ctx.bezierCurveTo(8, 34 + drip, -2, 36 + drip, -6, 20);
+                ctx.bezierCurveTo(-18, 30, -42, 18, -36, -6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Fluffy white whipped cream swirl blob
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.ellipse(-8, -8, 20, 14, -0.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.ellipse(16, 4, 13, 10, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Cute colorful sprinkles stuck in the cream
+                const spr = [
+                    { x: -16, y: -12, r: 0.4, c: '#87D5FB' },
+                    { x: 6, y: -15, r: -0.5, c: '#FFE680' },
+                    { x: 20, y: 2, r: 0.7, c: '#9BE3B6' },
+                    { x: -18, y: 8, r: -0.3, c: '#FFE680' }
+                ];
+                spr.forEach((s) => {
+                    ctx.save();
+                    ctx.translate(s.x, s.y);
+                    ctx.rotate(s.r);
+                    ctx.fillStyle = s.c;
+                    ctx.strokeStyle = INK;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.roundRect(-4.5, -2, 9, 4, 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
+                // Little red cherry perched cheekily on top of the cream!
+                ctx.fillStyle = '#E53955';
+                ctx.strokeStyle = INK;
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.arc(-6, -24, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(-8, -26, 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            // Articulated Bubu (Brown Bear) & Dudu (White Panda Bear) matching reference photo 100%!
+            function drawBear(opts) {
+                const {
+                    type = 'white',
+                    x = 260,
+                    y = GROUND_Y,
+                    facing = 1,
+                    scaleX = 1,
+                    scaleY = 1,
+                    bodyTilt = 0,
+                    headTilt = 0,
+                    walkPhase = 0,
+                    walkAmp = 0,
+                    mood = 'happy',
+                    leftArm = null,   // { x, y } relative to local bear center or angle
+                    rightArm = null,
+                    holdingCake = false,
+                    creamSplat = 0,
+                    showAnger = false,
+                    time = 0
+                } = opts;
+
+                const isWhite = type === 'white';
+                const furColor = isWhite ? '#FFFFFF' : '#DCA68C';
+                const earColor = isWhite ? INK : '#DCA68C';
+                const limbColor = isWhite ? INK : '#DCA68C';
+                const cheekColor = isWhite ? '#FEC1BC' : '#FAC488';
+                const hatStripe = isWhite ? '#87D5FB' : '#F58B94';
+
+                const bobY = walkAmp > 0.01 ? -Math.abs(Math.sin(walkPhase)) * 12 * walkAmp : Math.sin(time * 2.6 + (isWhite ? 0 : 1.4)) * 2.5;
+                const legSwing = Math.sin(walkPhase) * 20 * walkAmp;
+                const armSwing = Math.sin(walkPhase) * 0.65 * walkAmp;
+
+                ctx.save();
+                ctx.translate(x, y + bobY);
+
+                // Soft ground shadow directly under bear
+                ctx.save();
+                ctx.translate(0, -bobY + 4);
+                ctx.fillStyle = 'rgba(76, 39, 33, 0.14)';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 50 * (1 - Math.abs(bobY) * 0.012), 11, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.scale(facing * scaleX, scaleY);
+                ctx.rotate(bodyTilt);
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = INK;
+                ctx.lineWidth = 4.6;
+
+                // 1. Back Foot & Front Foot (animated pumping legs when walking/running!)
+                const drawFoot = (fx, fy, rot) => {
+                    ctx.save();
+                    ctx.translate(fx, fy);
+                    ctx.rotate(rot);
+                    ctx.fillStyle = limbColor;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 14, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                };
+                drawFoot(-20 - legSwing * 0.75, -8 - Math.max(0, -legSwing) * 0.35, -legSwing * 0.03);
+                drawFoot(20 + legSwing * 0.75, -8 - Math.max(0, legSwing) * 0.35, legSwing * 0.03);
+
+                // 2. Back Arm (left side)
+                ctx.save();
+                ctx.translate(-38, -46);
+                const lAng = leftArm !== null ? leftArm : (holdingCake ? -0.25 : (0.35 - armSwing));
+                ctx.rotate(lAng);
+                ctx.fillStyle = limbColor;
+                ctx.beginPath();
+                ctx.ellipse(-6, 10, 12, 19, 0.25, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                // 3. Chubby Pear-Shaped Kawaii Body
+                ctx.fillStyle = furColor;
+                ctx.beginPath();
+                ctx.moveTo(-42, -52);
+                ctx.bezierCurveTo(-50, -18, -44, -4, 0, -4);
+                ctx.bezierCurveTo(44, -4, 50, -18, 42, -52);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // White panda's signature dark brown chest scarf/shoulder band (seen in reference!)
+                if (isWhite) {
+                    ctx.fillStyle = INK;
+                    ctx.beginPath();
+                    ctx.ellipse(0, -52, 39, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 4. Big Chubby Round Head Group
+                ctx.save();
+                ctx.translate(0, -98);
+                ctx.rotate(headTilt + Math.sin(walkPhase) * 0.06 * walkAmp);
+
+                // Cute Round Ears
+                const drawEar = (ex, ey, side) => {
+                    ctx.save();
+                    ctx.translate(ex, ey);
+                    ctx.fillStyle = earColor;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 17, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    if (!isWhite) {
+                        ctx.fillStyle = '#7D4738';
+                        ctx.beginPath();
+                        ctx.arc(side * -2, 2, 8.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                };
+                drawEar(-44, -38, -1);
+                drawEar(44, -38, 1);
+
+                // Party Hat perched on head!
+                drawPartyHat(isWhite ? 12 : -14, -48, isWhite ? 0.24 : -0.24, hatStripe);
+
+                // Chubby Round Squishy Bear Head
+                ctx.fillStyle = furColor;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 62, 54, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Soft Rosy/Peach Blush Cheeks (puffed extra big when blowing!)
+                const puff = mood === 'blowing' ? 1.28 : 1;
+                ctx.fillStyle = cheekColor;
+                ctx.beginPath();
+                ctx.ellipse(-34, 16, 13 * puff, 10 * puff, 0, 0, Math.PI * 2);
+                ctx.ellipse(34, 16, 13 * puff, 10 * puff, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Blink cycle for natural living characters
+                const blink = (mood === 'happy' || mood === 'excited') && ((time % 3.6) > 3.46);
+
+                // Expressive Eyes & Mouth (shifted slightly toward facing side for cute 3/4 feel)
+                ctx.save();
+                ctx.translate(4, 2);
+                ctx.strokeStyle = INK;
+                ctx.fillStyle = INK;
+                ctx.lineWidth = 4.2;
+
+                if (mood === 'happy') {
+                    if (isWhite || blink) {
+                        // Cute happy curved ^ ^ eyes (just like Dudu in the reference!)
+                        ctx.beginPath();
+                        ctx.arc(-20, 0, 7, Math.PI * 1.12, Math.PI * 1.88);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.arc(20, 0, 7, Math.PI * 1.12, Math.PI * 1.88);
+                        ctx.stroke();
+                    } else {
+                        // Cute round glossy bead eyes (just like Bubu in the reference!)
+                        ctx.beginPath();
+                        ctx.arc(-20, -1, 5.5, 0, Math.PI * 2);
+                        ctx.arc(20, -1, 5.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // Cute :3 cat-mouth with tiny pink tongue!
+                    ctx.fillStyle = '#F67C8C';
+                    ctx.beginPath();
+                    ctx.arc(0, 9, 5.5, 0, Math.PI);
+                    ctx.fill();
+                    ctx.lineWidth = 3.2;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(-7, 4);
+                    ctx.quadraticCurveTo(-3.5, 9, 0, 4);
+                    ctx.quadraticCurveTo(3.5, 9, 7, 4);
+                    ctx.stroke();
+                } else if (mood === 'excited') {
+                    // Sparkling wide eyes
+                    ctx.beginPath();
+                    ctx.arc(-20, -2, 6.2, 0, Math.PI * 2);
+                    ctx.arc(20, -2, 6.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(-22, -4, 2.2, 0, Math.PI * 2);
+                    ctx.arc(18, -4, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Big open smile
+                    ctx.fillStyle = '#F67C8C';
+                    ctx.beginPath();
+                    ctx.arc(0, 6, 8, 0, Math.PI);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.lineWidth = 3.2;
+                    ctx.stroke();
+                } else if (mood === 'cheeky') {
+                    // Mischievous plotting smirk!
+                    ctx.beginPath();
+                    ctx.arc(-20, 0, 5.2, 0, Math.PI * 2);
+                    ctx.arc(20, 0, 5.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Slanted cheeky brows
+                    ctx.lineWidth = 3.6;
+                    ctx.beginPath();
+                    ctx.moveTo(-27, -11); ctx.lineTo(-13, -7);
+                    ctx.moveTo(27, -11); ctx.lineTo(13, -7);
+                    ctx.stroke();
+                    // Cheeky grinning mouth
+                    ctx.beginPath();
+                    ctx.moveTo(-9, 6);
+                    ctx.quadraticCurveTo(0, 14, 11, 5);
+                    ctx.stroke();
+                } else if (mood === 'blowing') {
+                    // Cute squinting > < eyes + puffed blowing 'o' mouth!
+                    ctx.lineWidth = 3.8;
+                    ctx.beginPath();
+                    ctx.moveTo(-26, -6); ctx.lineTo(-16, 0); ctx.lineTo(-26, 5);
+                    ctx.moveTo(26, -6); ctx.lineTo(16, 0); ctx.lineTo(26, 5);
+                    ctx.stroke();
+                    // Cute round 'o' mouth blowing air
+                    ctx.fillStyle = '#F67C8C';
+                    ctx.beginPath();
+                    ctx.ellipse(2, 10, 5.5, 6.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.lineWidth = 3.2;
+                    ctx.stroke();
+                } else if (mood === 'shocked') {
+                    // Wide startled O O eyes + gasped mouth!
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.lineWidth = 3.6;
+                    ctx.beginPath();
+                    ctx.arc(-20, -2, 8.5, 0, Math.PI * 2);
+                    ctx.arc(20, -2, 8.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = INK;
+                    ctx.beginPath();
+                    ctx.arc(-20, -2, 3, 0, Math.PI * 2);
+                    ctx.arc(20, -2, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#F67C8C';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 12, 6, 8, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (mood === 'angry') {
+                    // Hilariously furious > Д < chase face!
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(-27, -10); ctx.lineTo(-14, -2); ctx.lineTo(-25, 4);
+                    ctx.moveTo(27, -10); ctx.lineTo(14, -2); ctx.lineTo(25, 4);
+                    ctx.stroke();
+                    // Shouting cute mouth
+                    ctx.fillStyle = '#F06578';
+                    ctx.beginPath();
+                    ctx.roundRect(-10, 6, 20, 13, 6);
+                    ctx.fill();
+                    ctx.lineWidth = 3.4;
+                    ctx.stroke();
+                } else if (mood === 'giggle') {
+                    // Hysterical laughing > ▽ < while escaping!
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(-26, -5); ctx.lineTo(-15, 0); ctx.lineTo(-26, 5);
+                    ctx.moveTo(26, -5); ctx.lineTo(15, 0); ctx.lineTo(26, 5);
+                    ctx.stroke();
+                    ctx.fillStyle = '#F67C8C';
+                    ctx.beginPath();
+                    ctx.moveTo(-11, 5);
+                    ctx.lineTo(11, 5);
+                    ctx.quadraticCurveTo(0, 21, -11, 5);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.lineWidth = 3.2;
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Cream splattered on White Bear's face after the cake hit!
+                if (creamSplat > 0.01) {
+                    ctx.save();
+                    ctx.translate(6, 4);
+                    drawCreamOnFace(creamSplat, time);
+                    ctx.restore();
+                }
+
+                // Cute pulsing red comic anger mark 💢 on forehead when chasing!
+                if (showAnger) {
+                    const pulse = 1 + Math.sin(time * 18) * 0.14;
+                    ctx.save();
+                    ctx.translate(-34, -32);
+                    ctx.scale(pulse, pulse);
+                    ctx.strokeStyle = '#D92638';
+                    ctx.lineWidth = 3.2;
+                    ctx.beginPath();
+                    ctx.moveTo(-8, -3); ctx.quadraticCurveTo(-2, -2, -3, -8);
+                    ctx.moveTo(8, -3); ctx.quadraticCurveTo(2, -2, 3, -8);
+                    ctx.moveTo(-8, 3); ctx.quadraticCurveTo(-2, 2, -3, 8);
+                    ctx.moveTo(8, 3); ctx.quadraticCurveTo(2, 2, 3, 8);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ctx.restore(); // End head group
+
+                // 5. Front Arm (right side — reaches out to swap candles OR holds cake OR flails during chase!)
+                ctx.save();
+                ctx.translate(36, -46);
+                const rAng = rightArm !== null ? rightArm : (holdingCake ? 0.35 : (-0.35 + armSwing));
+                ctx.rotate(rAng);
+                ctx.fillStyle = limbColor;
+                ctx.beginPath();
+                ctx.ellipse(6, 10, 12, 19, -0.25, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.restore();
+            }
+
+            // Animated curved cartoon wind streams from White Bear's mouth toward the '15' candles
+            function drawWindStreams(fromX, fromY, toX, toY, progress) {
+                if (progress <= 0 || progress >= 1) return;
+                const alpha = Math.sin(progress * Math.PI) * 0.85;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.strokeStyle = '#6E0A16';
+                ctx.lineWidth = 3.2;
+                ctx.lineCap = 'round';
+
+                [-16, 0, 16].forEach((offY, idx) => {
+                    const p0 = clamp01(progress * 1.4 - idx * 0.12);
+                    const p1 = clamp01(progress * 1.4 - 0.38 - idx * 0.12);
+                    if (p0 <= p1) return;
+                    ctx.beginPath();
+                    const steps = 16;
+                    for (let s = 0; s <= steps; s++) {
+                        const u = lerp(p1, p0, s / steps);
+                        const px = lerp(fromX, toX, u);
+                        const py = lerp(fromY + offY * 0.35, toY + offY, u) + Math.sin(u * 7.5 + idx) * 5;
+                        if (s === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                });
+
+                // Soft airy white inner streaks
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.lineWidth = 2;
+                [-8, 8].forEach((offY, idx) => {
+                    const p0 = clamp01(progress * 1.35 - idx * 0.14);
+                    const p1 = clamp01(progress * 1.35 - 0.32 - idx * 0.14);
+                    if (p0 <= p1) return;
+                    ctx.beginPath();
+                    for (let s = 0; s <= 12; s++) {
+                        const u = lerp(p1, p0, s / 12);
+                        const px = lerp(fromX, toX, u);
+                        const py = lerp(fromY, toY + offY, u) + Math.cos(u * 7 + idx) * 4;
+                        if (s === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                });
+                ctx.restore();
+            }
+
+            // Comic starburst impact flash right when cake smashes into White Bear's face!
+            function drawComicBurst(x, y, progress) {
+                if (progress <= 0 || progress >= 1) return;
+                const sc = easeBack(Math.min(1, progress * 2.2));
+                const alpha = progress < 0.55 ? 1 : Math.max(0, (1 - progress) / 0.45);
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(sc, sc);
+                ctx.globalAlpha = alpha;
+
+                ctx.fillStyle = '#FFF7D4';
+                ctx.strokeStyle = INK;
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                const spikes = 12;
+                for (let i = 0; i < spikes * 2; i++) {
+                    const r = i % 2 === 0 ? 58 : 26;
+                    const a = (Math.PI * i) / spikes;
+                    if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                    else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '900 18px "Cairo", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#8A1120';
+                ctx.fillText('بوووم! 💥', 0, 1);
+                ctx.restore();
+            }
+
+            function drawFX(dt) {
+                // Dust clouds
+                for (let i = dustClouds.length - 1; i >= 0; i--) {
+                    const d = dustClouds[i];
+                    d.life += dt;
+                    if (d.life >= d.maxLife) { dustClouds.splice(i, 1); continue; }
+                    d.x += d.vx * dt; d.y += d.vy * dt;
+                    const a = (1 - d.life / d.maxLife) * 0.65;
+                    ctx.save();
+                    ctx.globalAlpha = a;
+                    ctx.fillStyle = '#FFF9F0';
+                    ctx.strokeStyle = 'rgba(76, 39, 33, 0.35)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, d.r * (0.7 + (d.life / d.maxLife) * 0.9), 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Curly candle smoke
+                for (let i = smokeParticles.length - 1; i >= 0; i--) {
+                    const s = smokeParticles[i];
+                    s.life += dt;
+                    if (s.life >= s.maxLife) { smokeParticles.splice(i, 1); continue; }
+                    s.x += (s.vx + Math.sin(s.life * 6 + s.phase) * 14) * dt;
+                    s.y += s.vy * dt;
+                    const p = s.life / s.maxLife;
+                    const a = Math.sin(p * Math.PI) * 0.55;
+                    ctx.save();
+                    ctx.globalAlpha = a;
+                    ctx.fillStyle = '#7E726C';
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r * (0.8 + p * 1.4), 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Flying frosting/cream droplets
+                for (let i = creamDroplets.length - 1; i >= 0; i--) {
+                    const c = creamDroplets[i];
+                    c.life += dt;
+                    if (c.life >= c.maxLife) { creamDroplets.splice(i, 1); continue; }
+                    c.vy += 380 * dt;
+                    c.x += c.vx * dt; c.y += c.vy * dt;
+                    const a = 1 - Math.pow(c.life / c.maxLife, 1.8);
+                    ctx.save();
+                    ctx.globalAlpha = a;
+                    ctx.fillStyle = c.color;
+                    ctx.strokeStyle = INK;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Golden & pastel sparkles
+                for (let i = sparkles.length - 1; i >= 0; i--) {
+                    const sp = sparkles[i];
+                    sp.life += dt;
+                    if (sp.life >= sp.maxLife) { sparkles.splice(i, 1); continue; }
+                    sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+                    sp.vx *= 0.95; sp.vy *= 0.95;
+                    const p = sp.life / sp.maxLife;
+                    const a = 1 - Math.pow(p, 1.5);
+                    const r = sp.size * Math.sin(Math.min(1, p * 2) * Math.PI * 0.5);
+                    ctx.save();
+                    ctx.translate(sp.x, sp.y);
+                    ctx.rotate(p * 3);
+                    ctx.globalAlpha = a;
+                    ctx.fillStyle = sp.color;
+                    ctx.strokeStyle = INK;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    for (let k = 0; k < 8; k++) {
+                        const rad = k % 2 === 0 ? r : r * 0.35;
+                        const ang = (k * Math.PI) / 4;
+                        if (k === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                        else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            let prevNow = 0;
+
+            function transitionPhase(nextPhase, now) {
+                phase = nextPhase;
+                phaseStart = now;
+                sfxFlags = {};
+            }
+
+            function finishToPage3() {
+                running = false;
+                if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 180, spread: 76, origin: { y: 0.62 }, colors: ['#560009', '#8a1120', '#b8894a', '#efe3d4'] });
+                }
+                setTimeout(() => {
+                    document.getElementById('p2').classList.remove('active');
+                    document.getElementById('p3').classList.add('active');
+                    if (audio) {
+                        audio.pause();
+                        audio.currentTime = 0;
+                        audio.volume = 1;
+                    }
+                    startBirthdayPage();
+                }, 420);
+            }
+
+            function tick(now) {
+                if (!running) return;
+                const dt = Math.min(0.05, prevNow ? (now - prevNow) / 1000 : 0.016);
+                prevNow = now;
+                const time = (now - sceneStart) / 1000;
+                const pt = (now - phaseStart) / 1000;
+
+                ctx.clearRect(0, 0, LW, LH);
+
+                // Micro screen shake on cake splat impact!
+                ctx.save();
+                if (shakeAmp > 0.2) {
+                    const sx = (Math.random() - 0.5) * 2 * shakeAmp;
+                    const sy = (Math.random() - 0.5) * 2 * shakeAmp;
+                    ctx.translate(sx, sy);
+                    shakeAmp *= 0.85;
+                }
+
+                // Default scene states (STRICT ROLES: White Bear holds cake & blows & gets splashed & chases; Brown Bear enters empty-handed, swaps 4->5, snatches & smashes cake & runs!)
+                let white = { type: 'white', x: 260, y: GROUND_Y, facing: 1, scaleX: 1, scaleY: 1, bodyTilt: 0, headTilt: 0, walkPhase: 0, walkAmp: 0, mood: 'happy', leftArm: null, rightArm: null, holdingCake: true, creamSplat: 0, showAnger: false, time };
+                let brown = { visible: false, type: 'brown', x: -100, y: GROUND_Y, facing: 1, scaleX: 1, scaleY: 1, bodyTilt: 0, headTilt: 0, walkPhase: 0, walkAmp: 0, mood: 'happy', leftArm: null, rightArm: null, holdingCake: false, creamSplat: 0, showAnger: false, time };
+                let cake = { visible: true, x: 260, y: GROUND_Y - 36, rot: 0, scaleX: 1, scaleY: 1, smashed: false, show1: true, rightDigit: '4', rightOnCake: true, flameOn: true, flameScale: 1, windBend: 0, time };
+                let looseCandle = null; // { digit, x, y, rot, scale, flameOn }
+                let windInfo = null;
+                let burstInfo = null;
+
+                // ===== ACT 1: White Bear stands ALONE in center holding '14' cake (0.0s -> 1.1s) =====
+                if (phase === 'INTRO_SOLO') {
+                    white.x = 260;
+                    white.facing = 1;
+                    white.holdingCake = true;
+                    cake.x = 260;
+                    cake.y = GROUND_Y - 36 + Math.sin(time * 2.6) * 2.5;
+                    cake.rightDigit = '4';
+                    if (pt >= 1.1) transitionPhase('BROWN_ENTER', now);
+                }
+
+                // ===== ACT 2: Brown Bear walks in from left with EMPTY paws toward White Bear (1.1s -> 2.45s) =====
+                else if (phase === 'BROWN_ENTER') {
+                    const p = easeInOut(pt / 1.35);
+                    white.x = lerp(260, 342, p);
+                    white.facing = -1; // Faces left toward incoming Brown Bear & cake!
+                    white.holdingCake = true;
+                    cake.x = white.x - 62; // Held cleanly in White Bear's paws in front of him!
+                    cake.y = GROUND_Y - 36 + Math.sin(time * 2.6) * 2.5;
+                    cake.rightDigit = '4';
+
+                    brown.visible = true;
+                    brown.x = lerp(-90, 152, p);
+                    brown.facing = 1;
+                    brown.holdingCake = false; // Strictly empty paws!
+                    brown.walkPhase = pt * 11.5;
+                    brown.walkAmp = pt < 1.25 ? 1 : clamp01((1.35 - pt) / 0.1);
+                    brown.mood = 'excited';
+
+                    const stepIdx = Math.floor(pt * 4.4);
+                    if (stepIdx !== lastStepTick && pt < 1.25) {
+                        lastStepTick = stepIdx;
+                        SceneSFX.step(stepIdx % 2 === 0 ? 250 : 300);
+                        spawnDust(brown.x - 24, GROUND_Y - 2, 1);
+                    }
+                    if (pt >= 1.38) transitionPhase('SWAP_4_TO_5', now);
+                }
+
+                // ===== ACT 3: Brown Bear removes '4' and installs '5' -> '15'! (3.1s total) =====
+                else if (phase === 'SWAP_4_TO_5') {
+                    white.x = 342;
+                    white.facing = -1;
+                    white.holdingCake = true;
+                    white.mood = pt < 2.25 ? 'happy' : 'excited';
+                    cake.x = 280;
+                    cake.y = GROUND_Y - 36 + Math.sin(time * 2.6) * 2.5;
+                    const slotX = cake.x + 13;
+                    const slotY = cake.y - 53;
+
+                    brown.visible = true;
+                    brown.facing = 1;
+                    brown.holdingCake = false;
+
+                    if (pt < 0.75) {
+                        // 3a. Brown Bear leans in & reaches right paw to grab '4'
+                        const p = easeInOut(pt / 0.75);
+                        brown.x = lerp(152, 178, p);
+                        brown.bodyTilt = lerp(0, 0.14, p);
+                        brown.rightArm = lerp(-0.35, -1.65, p);
+                        brown.mood = 'cheeky';
+                        cake.rightDigit = '4';
+                        cake.rightOnCake = true;
+                    } else if (pt < 1.45) {
+                        // 3b. Brown Bear visibly LIFTS '4' up out of cake & tosses it away!
+                        if (!sfxFlags.pluck4) { sfxFlags.pluck4 = true; SceneSFX.pluck4(); }
+                        const p = easeOut((pt - 0.75) / 0.70);
+                        brown.x = lerp(178, 162, p);
+                        brown.bodyTilt = lerp(0.14, -0.08, p);
+                        brown.rightArm = lerp(-1.65, -2.35, p);
+                        brown.mood = 'cheeky';
+                        cake.rightOnCake = false;
+                        // Loose '4' lifts clearly upward then arcs away over Brown Bear's shoulder!
+                        const arcX = lerp(slotX, slotX - 155, p);
+                        const arcY = slotY - Math.sin(p * Math.PI) * 95 + p * p * 35;
+                        looseCandle = {
+                            digit: '4',
+                            x: arcX,
+                            y: arcY,
+                            rot: -p * 3.8,
+                            scale: Math.max(0.05, 1 - Math.max(0, (p - 0.55) / 0.45)),
+                            flameOn: p < 0.35
+                        };
+                    } else if (pt < 2.35) {
+                        // 3c. Brown Bear brings bright new '5' up and lowers it smoothly into the slot next to '1'!
+                        const p = easeInOut((pt - 1.45) / 0.90);
+                        brown.x = lerp(162, 180, p);
+                        brown.bodyTilt = lerp(-0.08, 0.13, p);
+                        brown.rightArm = lerp(-2.15, -1.55, p);
+                        brown.mood = 'excited';
+                        cake.rightOnCake = false;
+                        // Clear visible trajectory of '5': held cleanly in Brown Bear's raised paw then lowered into slot beside '1'!
+                        const fromX = brown.x + 56;
+                        const fromY = GROUND_Y - 96;
+                        const mx = lerp(fromX, slotX, p);
+                        const my = lerp(fromY, slotY, p) - Math.sin(p * Math.PI) * 38;
+                        looseCandle = {
+                            digit: '5',
+                            x: mx,
+                            y: my,
+                            rot: lerp(-0.32, 0, p),
+                            scale: lerp(0.85, 1.08, Math.sin(p * Math.PI * 0.5)),
+                            flameOn: false
+                        };
+                    } else {
+                        // 3d. '5' lands in place -> '15' ignites with sparkles + chime!
+                        if (!sfxFlags.place5) {
+                            sfxFlags.place5 = true;
+                            SceneSFX.place5Sparkle();
+                            spawnSparkles(slotX, slotY - 18, 16);
+                        }
+                        const p = easeOut((pt - 2.35) / 0.70);
+                        brown.x = lerp(180, 146, p);
+                        brown.bodyTilt = lerp(0.13, 0, p);
+                        brown.rightArm = lerp(-1.55, -0.35, p);
+                        brown.mood = 'happy';
+                        cake.rightDigit = '5';
+                        cake.rightOnCake = true;
+                        cake.scaleX = 1 + Math.sin(p * Math.PI) * 0.06;
+                        cake.scaleY = 1 - Math.sin(p * Math.PI) * 0.06;
+                    }
+
+                    if (pt >= 3.08) {
+                        transitionPhase('READY_TO_BLOW', now);
+                        if (pendingBlow) {
+                            pendingBlow = false;
+                            setTimeout(() => { if (phase === 'READY_TO_BLOW') triggerBlowNow(); }, 420);
+                        }
+                    }
+                }
+
+                // ===== ACT 4: Ready & waiting for real mic blow or tap on #candleArea ('15' glowing!) =====
+                else if (phase === 'READY_TO_BLOW') {
+                    white.x = 342;
+                    white.facing = -1;
+                    white.holdingCake = true;
+                    white.mood = 'happy';
+                    brown.visible = true;
+                    brown.x = 146;
+                    brown.facing = 1;
+                    brown.mood = 'happy';
+                    cake.x = 280;
+                    cake.y = GROUND_Y - 36 + Math.sin(time * 2.6) * 2.5;
+                    cake.rightDigit = '5';
+                    cake.rightOnCake = true;
+                    cake.flameOn = true;
+                }
+
+                // ===== ACT 5: White Bear blows out '15' candles with moving wind + smoke! (1.45s) =====
+                else if (phase === 'BLOWING') {
+                    if (!sfxFlags.blow) {
+                        sfxFlags.blow = true;
+                        if (audio && !sceneSoundMuted) audio.volume = 0.52; // Gently duck bg music so blow & prank SFX pop!
+                        SceneSFX.blowWind();
+                    }
+                    white.x = 342;
+                    white.facing = -1;
+                    white.holdingCake = true;
+                    brown.visible = true;
+                    brown.x = 146;
+                    brown.facing = 1;
+                    cake.x = 280;
+                    cake.y = GROUND_Y - 36;
+                    cake.rightDigit = '5';
+                    cake.rightOnCake = true;
+
+                    if (pt < 0.92) {
+                        const bp = clamp01(pt / 0.88);
+                        white.bodyTilt = Math.sin(bp * Math.PI) * 0.14;
+                        white.mood = 'blowing';
+                        brown.mood = 'excited';
+                        windInfo = { fromX: white.x - 24, fromY: GROUND_Y - 88, toX: cake.x - 42, toY: cake.y - 84, progress: bp };
+                        cake.windBend = -Math.sin(bp * Math.PI) * 1.15;
+                        cake.flameScale = bp < 0.45 ? 1 : Math.max(0, 1 - (bp - 0.45) / 0.42);
+                        cake.flameOn = cake.flameScale > 0.05;
+                        if (bp > 0.72 && Math.random() < 0.48) {
+                            spawnSmoke(cake.x - 13, cake.y - 86);
+                            spawnSmoke(cake.x + 13, cake.y - 86);
+                        }
+                    } else {
+                        white.mood = 'happy';
+                        brown.mood = 'cheeky';
+                        cake.flameOn = false;
+                        if (pt < 1.35 && Math.random() < 0.35) {
+                            spawnSmoke(cake.x - 13, cake.y - 86);
+                            spawnSmoke(cake.x + 13, cake.y - 86);
+                        }
+                    }
+
+                    if (pt >= 1.45) transitionPhase('PRANK', now);
+                }
+
+                // ===== ACT 6: COMEDY PRANK 😂 — Brown Bear snatches cake & SMASHES it into White Bear's face! (2.15s) =====
+                else if (phase === 'PRANK') {
+                    white.x = 348;
+                    white.facing = -1;
+                    brown.visible = true;
+                    brown.facing = 1;
+                    cake.rightDigit = '5';
+                    cake.flameOn = false;
+
+                    if (pt < 0.32) {
+                        // 6a. Brown Bear flashes mischievous smirk & gears up!
+                        const p = easeInOut(pt / 0.32);
+                        brown.x = lerp(146, 168, p);
+                        brown.scaleX = 1 + 0.06 * p;
+                        brown.scaleY = 1 - 0.07 * p;
+                        brown.mood = 'cheeky';
+                        white.holdingCake = true;
+                        white.mood = 'happy';
+                        cake.x = 280;
+                        cake.y = GROUND_Y - 36;
+                    } else if (pt < 0.72) {
+                        // 6b. Brown Bear SNATCHES the cake right out of White Bear's paws!
+                        if (!sfxFlags.yoink) { sfxFlags.yoink = true; SceneSFX.yoink(); }
+                        const p = easeOut((pt - 0.32) / 0.40);
+                        brown.x = lerp(168, 224, p);
+                        brown.bodyTilt = 0.14;
+                        brown.holdingCake = true;
+                        brown.mood = 'cheeky';
+                        white.holdingCake = false;
+                        white.mood = 'shocked';
+                        white.rightArm = -1.2 * p;
+                        white.leftArm = 1.0 * p;
+                        // Cake zips into Brown Bear's paws & winds up back slightly!
+                        cake.x = lerp(280, brown.x + 18, p);
+                        cake.y = lerp(GROUND_Y - 36, GROUND_Y - 98, p);
+                        cake.rot = lerp(0, -0.35, p);
+                    } else if (pt < 1.02) {
+                        // 6c. Brown Bear SWINGS & SMASHES the cake right onto White Bear's face!!
+                        const p = easeOut((pt - 0.72) / 0.30);
+                        brown.x = lerp(224, 266, p);
+                        brown.bodyTilt = lerp(-0.12, 0.28, p);
+                        brown.rightArm = -1.7;
+                        brown.mood = 'giggle';
+                        white.holdingCake = false;
+                        white.mood = 'shocked';
+                        white.x = lerp(348, 370, p);
+                        white.bodyTilt = lerp(0, -0.24, p);
+                        white.scaleX = 1 - 0.14 * Math.sin(p * Math.PI);
+                        white.scaleY = 1 + 0.12 * Math.sin(p * Math.PI);
+
+                        cake.x = lerp(242, white.x - 16, p);
+                        cake.y = lerp(GROUND_Y - 98, GROUND_Y - 102, p);
+                        cake.rot = lerp(-0.35, 1.32, p);
+                        cake.smashed = p > 0.75;
+                        cake.scaleX = p > 0.75 ? 1.15 : 1;
+                        cake.scaleY = p > 0.75 ? 0.82 : 1;
+
+                        if (p > 0.75) {
+                            if (!sfxFlags.splat) {
+                                sfxFlags.splat = true;
+                                SceneSFX.splatBoing();
+                                shakeAmp = 8.5;
+                                spawnCreamBurst(white.x - 10, GROUND_Y - 98);
+                            }
+                            white.creamSplat = clamp01((p - 0.75) / 0.25);
+                            burstInfo = { x: white.x - 14, y: GROUND_Y - 104, progress: clamp01((p - 0.75) / 0.65) };
+                        }
+                    } else {
+                        // 6d. Reaction beat: Brown Bear laughs clutching cake, White Bear gets comically MAD with cream dripping!
+                        const rp = (pt - 1.02) / 1.13;
+                        if (rp < 0.45) {
+                            burstInfo = { x: 356, y: GROUND_Y - 104, progress: 0.38 + rp * 1.4 };
+                        }
+                        if (!sfxFlags.giggle && pt > 1.15) { sfxFlags.giggle = true; SceneSFX.giggle(); }
+                        if (!sfxFlags.steam && pt > 1.58) { sfxFlags.steam = true; SceneSFX.steamAngry(); }
+
+                        const backP = easeOut(Math.min(1, (pt - 1.02) / 0.45));
+                        brown.x = lerp(266, 214, backP);
+                        brown.bodyTilt = Math.sin(time * 24) * 0.06;
+                        brown.holdingCake = true;
+                        brown.mood = 'giggle';
+
+                        cake.x = brown.x + 48;
+                        cake.y = GROUND_Y - 48 + Math.sin(time * 24) * 3;
+                        cake.rot = 0.08;
+                        cake.smashed = true;
+
+                        white.x = lerp(370, 358, backP);
+                        white.holdingCake = false;
+                        white.creamSplat = 1;
+                        if (pt < 1.55) {
+                            white.mood = 'shocked';
+                            white.bodyTilt = lerp(-0.24, 0, backP);
+                        } else {
+                            white.mood = 'angry';
+                            white.showAnger = true;
+                            white.scaleX = 1 + Math.sin(time * 32) * 0.05;
+                            white.scaleY = 1 - Math.sin(time * 32) * 0.05;
+                            white.leftArm = -1.65 + Math.sin(time * 28) * 0.35;
+                            white.rightArm = 1.65 - Math.sin(time * 28) * 0.35;
+                            if (Math.random() < 0.28) spawnSmoke(white.x, GROUND_Y - 155);
+                        }
+                    }
+
+                    if (pt >= 2.15) transitionPhase('CHASE', now);
+                }
+
+                // ===== ACT 7: COMEDY CHASE 😂 — Brown Bear runs away holding cake, cream-faced White Bear chases! (2.9s) =====
+                else if (phase === 'CHASE') {
+                    brown.visible = true;
+                    brown.holdingCake = true;
+                    brown.mood = 'giggle';
+                    brown.walkAmp = 1.25;
+                    brown.walkPhase = pt * 22;
+                    brown.bodyTilt = 0.16;
+
+                    white.holdingCake = false;
+                    white.creamSplat = 1;
+                    white.mood = 'angry';
+                    white.showAnger = true;
+                    white.walkAmp = 1.3;
+                    white.walkPhase = pt * 24 + 1.2;
+                    white.bodyTilt = 0.22;
+                    white.leftArm = -1.7 + Math.sin(pt * 24) * 0.65;
+                    white.rightArm = -1.4 - Math.sin(pt * 24) * 0.65;
+
+                    cake.flameOn = false;
+                    cake.smashed = true;
+
+                    // Play comic running bongo/patter footsteps & second giggle!
+                    const runTick = Math.floor(pt * 9.5);
+                    if (runTick !== lastRunTick && pt < 2.75) {
+                        lastRunTick = runTick;
+                        SceneSFX.step(runTick % 2 === 0 ? 330 : 410);
+                    }
+                    if (!sfxFlags.chaseGiggle && pt > 1.45) { sfxFlags.chaseGiggle = true; SceneSFX.giggle(); }
+
+                    if (pt < 1.35) {
+                        // Pass 1: Both sprint off to the RIGHT edge!
+                        const p = clamp01(pt / 1.35);
+                        brown.facing = 1;
+                        white.facing = 1;
+                        // Brown Bear starts ahead at left and zips past right! Wait: Brown Bear is at 214, White is at 358 -> Brown Bear runs LEFT first (away from White Bear!) so he doesn't run THROUGH White Bear!
+                        brown.facing = -1;
+                        white.facing = -1;
+                        brown.x = lerp(214, -120, easeInOut(p));
+                        white.x = lerp(358, -40, clamp01((pt - 0.12) / 1.28));
+                        cake.x = brown.x - 46;
+                        cake.y = GROUND_Y - 52 + Math.sin(pt * 22) * 5;
+                        cake.rot = -0.14;
+                        if (Math.random() < 0.45) {
+                            spawnDust(brown.x + 28, GROUND_Y - 4, -1);
+                            spawnDust(white.x + 28, GROUND_Y - 4, -1);
+                        }
+                    } else {
+                        // Pass 2: Both zoom back across LEFT -> RIGHT in full Benny-Hill chase glory!
+                        const p = clamp01((pt - 1.35) / 1.45);
+                        brown.facing = 1;
+                        white.facing = 1;
+                        brown.x = lerp(-105, 640, p);
+                        white.x = lerp(-245, 580, p);
+                        cake.x = brown.x + 46;
+                        cake.y = GROUND_Y - 52 + Math.sin(pt * 22) * 5;
+                        cake.rot = 0.14;
+                        if (Math.random() < 0.48) {
+                            spawnDust(brown.x - 28, GROUND_Y - 4, 1);
+                            spawnDust(white.x - 28, GROUND_Y - 4, 1);
+                        }
+                    }
+
+                    if (pt >= 2.85) {
+                        phase = 'DONE';
+                        finishToPage3();
+                    }
+                }
+
+                // Set adorable gripping paw color on the cake depending on who is holding it!
+                if (white.holdingCake) cake.holderColor = INK;
+                else if (brown.visible && brown.holdingCake) cake.holderColor = '#DCA68C';
+                else cake.holderColor = null;
+
+                // Draw depth-ordered scene: bears, cake, loose candle, wind, comic burst & FX!
+                if (brown.visible && phase !== 'PRANK') {
+                    drawBear(brown);
+                }
+                drawBear(white);
+                if (brown.visible && phase === 'PRANK') {
+                    drawBear(brown);
+                }
+                if (cake.visible) {
+                    drawCake(cake.x, cake.y, cake);
+                }
+                if (looseCandle) {
+                    drawNumberCandle(looseCandle.x, looseCandle.y, looseCandle.digit, {
+                        flameOn: looseCandle.flameOn,
+                        rot: looseCandle.rot,
+                        scale: looseCandle.scale,
+                        time
+                    });
+                }
+                if (windInfo) {
+                    drawWindStreams(windInfo.fromX, windInfo.fromY, windInfo.toX, windInfo.toY, windInfo.progress);
+                }
+                if (burstInfo) {
+                    drawComicBurst(burstInfo.x, burstInfo.y, burstInfo.progress);
+                }
+
+                drawFX(dt);
+                ctx.restore();
+
+                rafId = requestAnimationFrame(tick);
+            }
+
+            function triggerBlowNow() {
+                if (phase === 'BLOWING' || phase === 'PRANK' || phase === 'CHASE' || phase === 'DONE') return;
+                if (phase === 'READY_TO_BLOW') {
+                    transitionPhase('BLOWING', performance.now());
+                } else {
+                    pendingBlow = true;
+                }
+            }
+
+            function start() {
+                if (rafId !== null) cancelAnimationFrame(rafId);
+                smokeParticles = [];
+                creamDroplets = [];
+                sparkles = [];
+                dustClouds = [];
+                pendingBlow = false;
+                shakeAmp = 0;
+                lastStepTick = -1;
+                lastRunTick = -1;
+                running = true;
+                prevNow = 0;
+                sceneStart = performance.now();
+                transitionPhase('INTRO_SOLO', sceneStart);
+                resizeCanvas();
+                rafId = requestAnimationFrame(tick);
+            }
+
+            function getState() { return { phase, running }; }
+
+            return { start, triggerBlowNow, getState };
+        })();
+
+        window.startBearsBirthdayScene = () => { if (BearsScene) BearsScene.start(); };
+        window.getBearsSceneState = () => (BearsScene ? BearsScene.getState() : null);
+
         function blowOut() {
             const b = document.getElementById('candleArea');
-            if (b.classList.contains('out')) return;
-            b.classList.add('out');
-            if (typeof confetti === 'function') {
-                confetti({ particleCount: 200, spread: 70, origin: { y: 0.7 }, colors: ['#560009', '#8a1120', '#b8894a', '#efe3d4'] });
-            }
-            
-            setTimeout(() => {
-                document.getElementById('p2').classList.remove('active');
-                document.getElementById('p3').classList.add('active');
-                audio.pause();
-                audio.currentTime = 0;
-                startBirthdayPage();
-            }, 2500);
+            if (!b || !BearsScene) return;
+            SceneSFX.unlock();
+            BearsScene.triggerBlowNow();
         }
 
         function showBirthdayMessage() {

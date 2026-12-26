@@ -102,8 +102,8 @@
 
         .gift-stage {
             position: relative;
-            width: min(296px, 84vw);
-            height: 268px;
+            width: min(306px, 86vw);
+            height: 274px;
             margin: 0 auto 6px;
             padding: 0;
             border: 0;
@@ -112,6 +112,7 @@
             perspective: 1100px;
             transform-style: preserve-3d;
             outline: none;
+            overflow: visible;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -124,12 +125,12 @@
 
         .gift-3d-canvas {
             position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
+            inset: -120px -56px -28px -56px;
+            width: calc(100% + 112px);
+            height: calc(100% + 148px);
             display: block;
             pointer-events: none;
-            filter: drop-shadow(0 22px 34px rgba(255, 0, 180, 0.28));
+            filter: drop-shadow(0 24px 36px rgba(255, 105, 165, 0.32));
         }
 
         .gift-stage.has-webgl .gift-box-3d {
@@ -334,8 +335,14 @@
 
         @media (max-width: 420px) {
             .gift-stage {
-                width: min(248px, 82vw);
-                height: 218px;
+                width: min(268px, 84vw);
+                height: 238px;
+            }
+
+            .gift-3d-canvas {
+                inset: -110px -48px -24px -48px;
+                width: calc(100% + 96px);
+                height: calc(100% + 134px);
             }
 
             .gift-body {
@@ -394,13 +401,49 @@
             padding: 15px; background: rgba(0,0,0,0.2); border-radius: 20px;
         }
 
+        .candle-fullscreen-page {
+            width: 100vw;
+            max-width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            padding: 12px 6px;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .candle-fullscreen-stage {
+            position: relative;
+            width: min(98vw, 88vh, 560px);
+            margin: auto;
+            cursor: pointer;
+            display: inline-block;
+            filter: drop-shadow(0 24px 48px rgba(255, 70, 175, 0.26));
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .candle-fullscreen-stage:active {
+            transform: scale(0.97);
+        }
+
+        .candle-fullscreen-stage img {
+            display: block;
+            width: 100%;
+            height: auto;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
         .candle-flame {
-            position: absolute; top: 45.1%; left: 77.3%;
+            position: absolute; top: 45.2%; left: 76.2%;
             transform: translate(-50%, -100%);
-            width: 12px; height: 22px;
-            background: radial-gradient(circle at bottom, #fff, #ffcc00, #ff4500);
-            border-radius: 50% 50% 20% 20%;
+            width: 5.4%; height: 10.2%;
+            min-width: 14px; min-height: 24px;
+            background: radial-gradient(circle at bottom, #fff 12%, #ffd940 52%, #ff4f00 100%);
+            border-radius: 50% 50% 24% 24%;
+            box-shadow: 0 0 18px rgba(255, 200, 0, 0.85), 0 0 36px rgba(255, 85, 0, 0.5);
             animation: flicker 0.1s infinite alternate;
+            pointer-events: none;
         }
         @keyframes flicker { 0% { transform: translate(-50%, -100%) scale(1); } 100% { transform: translate(-50%, -100%) scale(1.1); } }
         .out .candle-flame { display: none; }
@@ -820,21 +863,10 @@
         </div>
     </section>
 
-    <section id="p2" class="page" style="overflow-y: auto; padding-top: 30px;">
-        <div class="card-glass">
-            <h3 style="color: #ff69b4; margin-top:0;">رسالة إلى ملجئي :</h3>
-            <div class="message-scroll">
-                <p>اليوم يومُ مختلفٌ عن بقية الأيام ، إنه يومٍ تستأنس فيه الروح قدوما له ، ويفرح به القلب مرحبا به ، انه يوم ميلادك عزيزتي الغالية ..</p>
-                <p>إن هذا اليوم ليس لك وحدك ، بل أنه يعنيني كثيراً حيث إن قلبي ولد فيه ، وعاش فيه ، ونشأ بالحبِ عليه .</p>
-                <p>أنتِ أعظم الهدايا وأجمل الامنيات وأفضل البنات.</p>
-                <p>كل عام وإنتِ في أتم الصحةِ والعافية.</p>
-            </div>
-            
-            <div class="flork-box" id="candleArea" onclick="blowOut()" style="position:relative; width: 220px; margin: auto;">
-                <img src="https://files.catbox.moe/blura9.png" style="width:100%;">
-                <div class="candle-flame"></div>
-            </div>
-            <p style="font-size: 12px; opacity: 0.7; margin-top: 10px;">( اتممني أمنيتك ثم انفخي في الشمعة 🕯️ )</p>
+    <section id="p2" class="page candle-fullscreen-page">
+        <div class="flork-box candle-fullscreen-stage" id="candleArea" onclick="blowOut()" role="button" aria-label="انفخي في الشمعة">
+            <img src="https://files.catbox.moe/blura9.png" alt="شمعة عيد الميلاد">
+            <div class="candle-flame"></div>
         </div>
     </section>
 
@@ -992,7 +1024,7 @@
         let lastCountdownText = '';
         let gift3dOpenTrigger = null;
 
-        /* ==================== STUDIO 3D PBR GIFT BOX (THREE.JS WEBGL) ==================== */
+        /* ==================== SOFT CLAY 3D PASTEL PINK GIFT BOX + UNTIE & OPEN ANIMATION ==================== */
         (function initLuxury3DGiftBox() {
             const stage = document.getElementById('giftStageBtn');
             const canvas3d = document.getElementById('gift3dCanvas');
@@ -1008,29 +1040,29 @@
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
             renderer.outputEncoding = THREE.sRGBEncoding;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.18;
+            renderer.toneMappingExposure = 0.94;
 
             const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
-            camera.position.set(0, 1.55, 6.2);
-            camera.lookAt(0, 0.1, 0);
+            const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
+            const camBasePos = new THREE.Vector3(0, 2.55, 6.75);
+            camera.position.copy(camBasePos);
+            camera.lookAt(0, 0.44, 0);
 
-            // Soft 3-point luxury studio lighting
-            scene.add(new THREE.HemisphereLight(0xffdff4, 0x240028, 0.95));
+            // Balanced soft studio clay lighting (preserves juicy pastel baby-pink & rose-pink saturation!)
+            scene.add(new THREE.HemisphereLight(0xfff2f7, 0xa84d78, 0.72));
 
-            const keyLight = new THREE.DirectionalLight(0xfff5ea, 1.65);
-            keyLight.position.set(3.5, 5.5, 4.8);
+            const keyLight = new THREE.DirectionalLight(0xffffff, 0.84);
+            keyLight.position.set(3.2, 6.2, 5.2);
             scene.add(keyLight);
 
-            const pinkRim = new THREE.PointLight(0xff4fc8, 2.2, 14);
-            pinkRim.position.set(-3.4, 2.4, -2.5);
-            scene.add(pinkRim);
+            const leftFill = new THREE.DirectionalLight(0xffcde2, 0.38);
+            leftFill.position.set(-4.5, 2.8, 3.4);
+            scene.add(leftFill);
 
-            const goldFill = new THREE.PointLight(0xffd67a, 1.4, 12);
-            goldFill.position.set(2.8, -1.2, 3.4);
-            scene.add(goldFill);
+            const backRim = new THREE.PointLight(0xff72b8, 0.62, 16);
+            backRim.position.set(0, 2.0, -3.8);
+            scene.add(backRim);
 
-            // Rounded beveled box helper (gives smooth studio highlights on every edge)
             function createBeveledBlock(w, h, d, radius, bevel) {
                 const shape = new THREE.Shape();
                 const hw = w / 2 - radius;
@@ -1046,137 +1078,295 @@
                 shape.quadraticCurveTo(-hw - radius, -hd - radius, -hw, -hd - radius);
 
                 const geo = new THREE.ExtrudeGeometry(shape, {
-                    depth: Math.max(0.05, h - bevel * 2),
+                    depth: Math.max(0.04, h - bevel * 2),
                     bevelEnabled: true,
                     bevelThickness: bevel,
                     bevelSize: bevel,
-                    bevelSegments: 6,
-                    curveSegments: 16
+                    bevelSegments: 7,
+                    curveSegments: 18
                 });
                 geo.rotateX(-Math.PI / 2);
                 geo.center();
                 return geo;
             }
 
-            // Velvet satin magenta-berry box material
+            // Soft L-shaped thick plush ribbon arm hugging proudly OVER top & vertical side of lid
+            function createLidRibbonArmGeo() {
+                const shape = new THREE.Shape();
+                // Profile in (X = radial distance out from center, Y = local height in lid; lid top is at +0.23)
+                shape.moveTo(0.0, 0.275);
+                shape.lineTo(1.06, 0.275);
+                shape.quadraticCurveTo(1.155, 0.275, 1.155, 0.165);
+                shape.lineTo(1.155, -0.22);
+                shape.lineTo(1.075, -0.22);
+                shape.lineTo(1.075, 0.155);
+                shape.quadraticCurveTo(1.075, 0.205, 1.02, 0.205);
+                shape.lineTo(0.0, 0.205);
+                shape.closePath();
+
+                const geo = new THREE.ExtrudeGeometry(shape, {
+                    depth: 0.31,
+                    bevelEnabled: true,
+                    bevelThickness: 0.036,
+                    bevelSize: 0.030,
+                    bevelSegments: 5,
+                    curveSegments: 14
+                });
+                // Center along Z extrusion depth
+                geo.translate(0, 0, -0.155);
+                return geo;
+            }
+
+            // Iconic chubby double-lobed puffy clay bow wing matching the reference photo silhouette
+            function createChubbyBowWingGeo(side) {
+                const geo = new THREE.SphereGeometry(1, 56, 40);
+                const pos = geo.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                    const vx = pos.getX(i);
+                    const vy = pos.getY(i);
+                    const vz = pos.getZ(i);
+
+                    const u = (vx + 1) * 0.5; // 0 at knot pinch -> 1 at outer puff
+                    const env = Math.pow(Math.max(0, Math.sin(Math.pow(u, 0.72) * Math.PI)), 0.52);
+
+                    // Signature soft pillowy horizontal crease creating round upper & lower clay puffs
+                    const creaseMask = Math.exp(-Math.pow((vy + 0.14) / 0.30, 2));
+                    const pinchIndent = 1 - 0.105 * creaseMask * Math.pow(u, 1.1);
+
+                    let px = (0.09 + u * 1.04) * pinchIndent;
+                    const yTopOrBottom = vy >= 0 ? 0.66 : 0.44;
+                    let py = vy * yTopOrBottom * (0.26 + 0.88 * env) + Math.pow(u, 1.25) * 0.10;
+                    // Soft flat cushion bottom resting naturally on top of the lid
+                    if (py < -0.22) py = -0.22 + (py + 0.22) * 0.42;
+
+                    const zFold = 1 - 0.28 * creaseMask * Math.sin(u * Math.PI);
+                    let pz = vz * 0.38 * (0.36 + 0.76 * env) * zFold;
+                    // Gentle organic backward arc at tips
+                    pz -= Math.pow(u, 1.9) * 0.09;
+
+                    pos.setXYZ(i, side * px, py, pz);
+                }
+                geo.computeVertexNormals();
+                return geo;
+            }
+
+            // Cute 3D heart shape for the magical opening burst
+            function createHeartGeo() {
+                const s = new THREE.Shape();
+                s.moveTo(0, 0.05);
+                s.bezierCurveTo(0, 0.09, -0.06, 0.12, -0.09, 0.07);
+                s.bezierCurveTo(-0.13, 0.02, -0.07, -0.05, 0, -0.10);
+                s.bezierCurveTo(0.07, -0.05, 0.13, 0.02, 0.09, 0.07);
+                s.bezierCurveTo(0.06, 0.12, 0, 0.09, 0, 0.05);
+                const g = new THREE.ExtrudeGeometry(s, {
+                    depth: 0.035,
+                    bevelEnabled: true,
+                    bevelThickness: 0.015,
+                    bevelSize: 0.014,
+                    bevelSegments: 3
+                });
+                g.center();
+                return g;
+            }
+
+            // Pastel creamy baby-pink clay material (Box Body & Overhanging Lid)
             const boxMat = new THREE.MeshPhysicalMaterial({
-                color: 0xc21882,
-                emissive: 0x2a0020,
-                emissiveIntensity: 0.42,
-                roughness: 0.28,
-                metalness: 0.14,
-                clearcoat: 0.55,
-                clearcoatRoughness: 0.24
+                color: 0xff9dc2,
+                emissive: 0x35091b,
+                emissiveIntensity: 0.11,
+                roughness: 0.36,
+                metalness: 0.0,
+                clearcoat: 0.28,
+                clearcoatRoughness: 0.30
             });
 
-            // Champagne gold metallic satin ribbon material
-            const ribbonMat = new THREE.MeshPhysicalMaterial({
-                color: 0xffe0a3,
-                emissive: 0x5c3608,
-                emissiveIntensity: 0.25,
-                roughness: 0.18,
-                metalness: 0.72,
-                clearcoat: 0.85,
-                clearcoatRoughness: 0.14
-            });
+            // Vibrant juicy bubblegum rose-pink plush material (Ribbons & Chubby Bow)
+            function makeRibbonMaterial() {
+                return new THREE.MeshPhysicalMaterial({
+                    color: 0xe32e70,
+                    emissive: 0x3d051a,
+                    emissiveIntensity: 0.14,
+                    roughness: 0.28,
+                    metalness: 0.02,
+                    clearcoat: 0.56,
+                    clearcoatRoughness: 0.20,
+                    transparent: true,
+                    opacity: 1
+                });
+            }
 
             const giftRoot = new THREE.Group();
+            giftRoot.rotation.y = Math.PI / 4; // Exact 45° corner-forward camera presentation!
             scene.add(giftRoot);
 
-            // 1. Box Body (outer width = 1.78 + 0.16 = 1.94)
-            const bodyMesh = new THREE.Mesh(createBeveledBlock(1.78, 1.32, 1.78, 0.2, 0.08), boxMat);
+            // 1. Pastel Pink Chubby Box Body (outer width = 1.90, height = 1.16, y = -0.92 .. +0.24)
+            const bodyMesh = new THREE.Mesh(createBeveledBlock(1.72, 1.16, 1.72, 0.28, 0.09), boxMat);
             bodyMesh.position.y = -0.34;
             giftRoot.add(bodyMesh);
 
-            // Body ribbons cleanly hugging OUTSIDE all 4 vertical faces (outer span = 1.98 + 0.05 = 2.03 > 1.94)
-            const ribVertA = new THREE.Mesh(createBeveledBlock(0.32, 1.36, 1.99, 0.04, 0.022), ribbonMat);
-            ribVertA.position.y = -0.34;
-            giftRoot.add(ribVertA);
+            // Glowing interior surprise core & magic light beam (hidden while closed, surges when lid opens!)
+            const innerCoreMat = new THREE.MeshBasicMaterial({
+                color: 0xfff0c8,
+                transparent: true,
+                opacity: 0,
+                depthWrite: false
+            });
+            const innerCore = new THREE.Mesh(new THREE.CircleGeometry(0.82, 32), innerCoreMat);
+            innerCore.rotation.x = -Math.PI / 2;
+            innerCore.position.y = 0.255;
+            giftRoot.add(innerCore);
 
-            const ribVertB = new THREE.Mesh(createBeveledBlock(1.99, 1.36, 0.32, 0.04, 0.022), ribbonMat);
-            ribVertB.position.y = -0.34;
-            giftRoot.add(ribVertB);
+            const beamMat = new THREE.MeshBasicMaterial({
+                color: 0xffd1e8,
+                transparent: true,
+                opacity: 0,
+                side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            const lightBeam = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 0.62, 2.15, 32, 1, true), beamMat);
+            lightBeam.position.y = 1.28;
+            lightBeam.visible = false;
+            giftRoot.add(lightBeam);
 
-            // Inner golden surprise glow inside the box
-            const innerGlow = new THREE.PointLight(0xffd275, 0, 7);
-            innerGlow.position.set(0, 0.25, 0);
+            const innerGlow = new THREE.PointLight(0xffd788, 0, 9);
+            innerGlow.position.set(0, 0.55, 0);
             giftRoot.add(innerGlow);
 
-            // 2. Separate Overhanging 3D Beveled Lid (outer width = 1.98 + 0.16 = 2.14) + Sculpted Silk Bow
+            // 2. Four Articulated Body Vertical Ribbon Strips (peel outward cleanly on tap!)
+            const bodyRibbonGeo = createBeveledBlock(0.30, 1.05, 0.08, 0.032, 0.032);
+            const bodyRibbonPivots = [];
+            const sideConfigs = [
+                { pos: [0, -0.92, 0.945], rotY: 0, peelAxis: 'x', peelDir: 1 },
+                { pos: [0, -0.92, -0.945], rotY: Math.PI, peelAxis: 'x', peelDir: 1 },
+                { pos: [0.945, -0.92, 0], rotY: Math.PI / 2, peelAxis: 'x', peelDir: 1 },
+                { pos: [-0.945, -0.92, 0], rotY: -Math.PI / 2, peelAxis: 'x', peelDir: 1 }
+            ];
+            sideConfigs.forEach((cfg) => {
+                const pivot = new THREE.Group();
+                pivot.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+                pivot.rotation.y = cfg.rotY;
+                const mat = makeRibbonMaterial();
+                const strip = new THREE.Mesh(bodyRibbonGeo, mat);
+                strip.position.y = 0.525;
+                pivot.add(strip);
+                pivot.userData = { mat, basePos: pivot.position.clone() };
+                giftRoot.add(pivot);
+                bodyRibbonPivots.push(pivot);
+            });
+
+            // 3. Overhanging Chubby Lid + 4 Articulated Lid Ribbons + Chubby Sculpted Clay Bow
             const lidGroup = new THREE.Group();
-            lidGroup.position.set(0, 0.44, 0);
+            const lidBaseY = 0.34;
+            lidGroup.position.set(0, lidBaseY, 0);
             giftRoot.add(lidGroup);
 
-            const lidMesh = new THREE.Mesh(createBeveledBlock(1.98, 0.42, 1.98, 0.22, 0.08), boxMat);
+            // Overhanging pastel pink lid (outer width = 2.21, height = 0.46)
+            const lidMesh = new THREE.Mesh(createBeveledBlock(2.02, 0.46, 2.02, 0.28, 0.095), boxMat);
             lidGroup.add(lidMesh);
 
-            // Lid ribbons cleanly wrapping OUTSIDE lid edges (outer span = 2.18 + 0.044 = 2.22 > 2.14)
-            const lidRibA = new THREE.Mesh(createBeveledBlock(0.34, 0.46, 2.18, 0.04, 0.022), ribbonMat);
-            lidGroup.add(lidRibA);
-
-            const lidRibB = new THREE.Mesh(createBeveledBlock(2.18, 0.46, 0.34, 0.04, 0.022), ribbonMat);
-            lidGroup.add(lidRibB);
-
-            // Sculpted luxury satin silk bow (2 graceful wide ribbon wings + 2 back accent loops + plush knot)
-            const bowGroup = new THREE.Group();
-            bowGroup.position.set(0, 0.24, 0);
-            lidGroup.add(bowGroup);
-
-            const wingGeo = new THREE.TorusGeometry(0.34, 0.092, 22, 48);
-            const leftWing = new THREE.Mesh(wingGeo, ribbonMat);
-            leftWing.scale.set(1.32, 0.72, 0.52);
-            leftWing.rotation.set(0.22, 0.26, 0.32);
-            leftWing.position.set(-0.36, 0.19, 0.04);
-            bowGroup.add(leftWing);
-
-            const rightWing = new THREE.Mesh(wingGeo, ribbonMat);
-            rightWing.scale.set(1.32, 0.72, 0.52);
-            rightWing.rotation.set(0.22, -0.26, -0.32);
-            rightWing.position.set(0.36, 0.19, 0.04);
-            bowGroup.add(rightWing);
-
-            const backLeft = new THREE.Mesh(wingGeo, ribbonMat);
-            backLeft.scale.set(1.02, 0.58, 0.46);
-            backLeft.rotation.set(-0.24, -0.55, 0.42);
-            backLeft.position.set(-0.22, 0.15, -0.22);
-            bowGroup.add(backLeft);
-
-            const backRight = new THREE.Mesh(wingGeo, ribbonMat);
-            backRight.scale.set(1.02, 0.58, 0.46);
-            backRight.rotation.set(-0.24, 0.55, -0.42);
-            backRight.position.set(0.22, 0.15, -0.22);
-            bowGroup.add(backRight);
-
-            const knot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 24), ribbonMat);
-            knot.scale.set(1.22, 0.88, 1.05);
-            knot.position.set(0, 0.14, 0.02);
-            bowGroup.add(knot);
-
-            // Floating ambient micro sparkles around the 3D box
-            const sparkCount = 18;
-            const sparkMeshes = [];
-            const sparkGeo = new THREE.OctahedronGeometry(0.045, 0);
-            const sparkMat = new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.85 });
-            for (let i = 0; i < sparkCount; i++) {
-                const sm = new THREE.Mesh(sparkGeo, sparkMat.clone());
-                const angle = (Math.PI * 2 * i) / sparkCount;
-                const radius = 1.48 + (i % 3) * 0.26;
-                sm.userData = {
-                    angle,
-                    radius,
-                    speed: 0.28 + (i % 4) * 0.08,
-                    baseY: -0.5 + (i % 5) * 0.34,
-                    phase: i * 1.1
-                };
-                scene.add(sm);
-                sparkMeshes.push(sm);
+            // 4 L-shaped rose-pink ribbons hugging top & overhanging edges of lid (uncurl & fly off on tap!)
+            const lidArmGeo = createLidRibbonArmGeo();
+            const lidRibbonPivots = [];
+            for (let i = 0; i < 4; i++) {
+                const angle = (Math.PI / 2) * i;
+                const armPivot = new THREE.Group();
+                armPivot.rotation.y = angle;
+                const mat = makeRibbonMaterial();
+                const armMesh = new THREE.Mesh(lidArmGeo, mat);
+                armPivot.add(armMesh);
+                armPivot.userData = { mat, angle };
+                lidGroup.add(armPivot);
+                lidRibbonPivots.push(armPivot);
             }
 
-            // Resize cleanly
+            // Iconic Chubby Puffy Bow facing straight at camera (-PI/4 offsets the box's +PI/4)
+            const bowGroup = new THREE.Group();
+            bowGroup.position.set(0, 0.51, 0);
+            bowGroup.rotation.y = -Math.PI / 4;
+            lidGroup.add(bowGroup);
+
+            const leftWingMat = makeRibbonMaterial();
+            const leftWing = new THREE.Mesh(createChubbyBowWingGeo(-1), leftWingMat);
+            leftWing.position.set(-0.04, 0.08, 0);
+            leftWing.rotation.z = -0.05;
+            bowGroup.add(leftWing);
+
+            const rightWingMat = makeRibbonMaterial();
+            const rightWing = new THREE.Mesh(createChubbyBowWingGeo(1), rightWingMat);
+            rightWing.position.set(0.04, 0.08, 0);
+            rightWing.rotation.z = 0.05;
+            bowGroup.add(rightWing);
+
+            const knotMat = makeRibbonMaterial();
+            const knotMesh = new THREE.Mesh(createBeveledBlock(0.24, 0.44, 0.34, 0.10, 0.075), knotMat);
+            knotMesh.position.set(0, 0.01, 0.04);
+            knotMesh.rotation.x = 0.14;
+            bowGroup.add(knotMesh);
+
+            // Cute crisp white glossy specular highlight dot on the front-left of the knot (signature clay touch!)
+            const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.94 });
+            const glossyDot = new THREE.Mesh(new THREE.SphereGeometry(0.052, 18, 18), dotMat);
+            glossyDot.scale.set(1.0, 1.0, 0.32);
+            glossyDot.position.set(-0.068, 0.085, 0.245);
+            knotMesh.add(glossyDot);
+
+            // 4. Ambient Fairy Sparkles orbiting gently around the closed gift box
+            const ambientSparks = [];
+            const sparkGeo = new THREE.OctahedronGeometry(0.036, 0);
+            for (let i = 0; i < 12; i++) {
+                const sm = new THREE.Mesh(
+                    sparkGeo,
+                    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xffd9ec : 0xfff0b8, transparent: true, opacity: 0.72 })
+                );
+                sm.userData = {
+                    angle: (Math.PI * 2 * i) / 12,
+                    radius: 2.02 + (i % 3) * 0.24,
+                    speed: 0.24 + (i % 4) * 0.06,
+                    baseY: -0.35 + (i % 5) * 0.34,
+                    phase: i * 1.3
+                };
+                scene.add(sm);
+                ambientSparks.push(sm);
+            }
+
+            // 5. Erupting 3D Hearts & Golden Stars Burst (shoots upward from inside the box when lid opens!)
+            const heartGeo = createHeartGeo();
+            const burstParticles = [];
+            const burstColors = [0xff6aa2, 0xffb3d1, 0xfff0b3, 0xffffff, 0xff4596];
+            for (let i = 0; i < 34; i++) {
+                const isHeart = i % 2 === 0;
+                const mat = new THREE.MeshPhysicalMaterial({
+                    color: burstColors[i % burstColors.length],
+                    emissive: burstColors[i % burstColors.length],
+                    emissiveIntensity: 0.45,
+                    roughness: 0.22,
+                    metalness: isHeart ? 0.05 : 0.4,
+                    transparent: true,
+                    opacity: 0
+                });
+                const mesh = new THREE.Mesh(isHeart ? heartGeo : new THREE.OctahedronGeometry(0.085, 0), mat);
+                mesh.visible = false;
+                const a = (Math.PI * 2 * i) / 34 + (i % 3) * 0.18;
+                const spread = 0.75 + (i % 5) * 0.42;
+                mesh.userData = {
+                    vx: Math.cos(a) * spread,
+                    vy: 2.35 + (i % 6) * 0.48,
+                    vz: Math.sin(a) * spread,
+                    spinX: (i % 2 === 0 ? 1 : -1) * (3.0 + (i % 4)),
+                    spinY: (i % 3 === 0 ? 1 : -1) * (3.5 + (i % 3)),
+                    delay: (i % 7) * 0.022,
+                    scaleBase: isHeart ? (0.85 + (i % 3) * 0.25) : (0.7 + (i % 3) * 0.25)
+                };
+                scene.add(mesh);
+                burstParticles.push(mesh);
+            }
+
+            // Resize cleanly to oversized canvas (headroom for flying bow, open lid & particle fountain!)
             function resize3d() {
-                const rect = stage.getBoundingClientRect();
-                const w = Math.max(180, Math.floor(rect.width));
-                const h = Math.max(180, Math.floor(rect.height));
+                const rect = canvas3d.getBoundingClientRect();
+                const w = Math.max(220, Math.floor(rect.width));
+                const h = Math.max(220, Math.floor(rect.height));
                 renderer.setSize(w, h, false);
                 camera.aspect = w / h;
                 camera.updateProjectionMatrix();
@@ -1191,16 +1381,27 @@
                 const r = stage.getBoundingClientRect();
                 const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
                 const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
-                targetTiltY = nx * 0.32;
-                targetTiltX = ny * 0.18;
+                targetTiltY = nx * 0.26;
+                targetTiltX = ny * 0.15;
             });
             stage.addEventListener('pointerleave', () => {
                 targetTiltX = 0;
                 targetTiltY = 0;
             });
 
+            function easeOutCubic(x) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3); }
+            function easeOutBack(x) {
+                const c = Math.min(1, Math.max(0, x));
+                const c1 = 1.70158, c3 = c1 + 1;
+                return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+            }
+
             let openingStart = null;
-            gift3dOpenTrigger = () => { openingStart = performance.now(); };
+            let confettiFiredForOpen = false;
+            gift3dOpenTrigger = () => {
+                openingStart = performance.now();
+                confettiFiredForOpen = false;
+            };
 
             stage.classList.add('has-webgl');
             const t0 = performance.now();
@@ -1214,29 +1415,140 @@
                 curTiltX += (targetTiltX - curTiltX) * 0.08;
                 curTiltY += (targetTiltY - curTiltY) * 0.08;
 
-                // Silky smooth float + gentle 3D turntable rotation
-                giftRoot.position.y = Math.sin(t * 1.65) * 0.11 - 0.06;
-                giftRoot.rotation.y = Math.sin(t * 0.72) * 0.42 + curTiltY;
-                giftRoot.rotation.x = 0.08 + Math.cos(t * 1.1) * 0.04 + curTiltX;
+                if (openingStart === null) {
+                    // Idle: iconic 45° reference angle with dreamy silky float & soft sway
+                    giftRoot.position.y = Math.sin(t * 1.7) * 0.085 - 0.16;
+                    giftRoot.rotation.y = Math.PI / 4 + Math.sin(t * 0.8) * 0.16 + curTiltY;
+                    giftRoot.rotation.x = 0.04 + Math.cos(t * 1.1) * 0.03 + curTiltX;
+                    giftRoot.scale.set(1, 1, 1);
+                } else {
+                    const dt = (now - openingStart) / 1000; // 0.00s -> ~1.35s cinematic unwrap!
 
-                // Smooth lid open animation on tap
-                if (openingStart !== null) {
-                    const p = Math.min(1, (now - openingStart) / 480);
-                    const ease = 1 - Math.pow(1 - p, 3);
-                    lidGroup.position.y = 0.45 + ease * 1.15;
-                    lidGroup.rotation.x = -ease * 0.65;
-                    lidGroup.rotation.z = ease * 0.18;
-                    innerGlow.intensity = ease * 4.5;
+                    // 1) Cute elastic squish-bounce anticipation right at tap (0.00s -> 0.42s)
+                    let sx = 1, sy = 1;
+                    if (dt < 0.16) {
+                        const k = easeOutCubic(dt / 0.16);
+                        sx = 1 + 0.08 * k;
+                        sy = 1 - 0.11 * k;
+                    } else if (dt < 0.44) {
+                        const k = easeOutCubic((dt - 0.16) / 0.28);
+                        sx = 1.08 - 0.08 * k;
+                        sy = 0.89 + 0.16 * Math.sin(k * Math.PI);
+                    }
+                    giftRoot.scale.set(sx, sy, sx);
+                    giftRoot.position.y = -0.16 + easeOutCubic(dt / 0.5) * 0.06;
+                    giftRoot.rotation.y = Math.PI / 4 + Math.sin(dt * 2.2) * 0.06;
+                    giftRoot.rotation.x = 0.04 + easeOutCubic(dt / 0.8) * 0.08;
+
+                    // 2) PHASE 1 (0.05s -> 0.62s): Knot unlocks, chubby bow loops untie & flutter apart, ribbons peel off!
+                    const untieP = Math.min(1, Math.max(0, (dt - 0.05) / 0.56));
+                    const untieEase = easeOutCubic(untieP);
+
+                    // Knot springs up & dissolves
+                    knotMesh.position.y = 0.05 + untieEase * 1.45;
+                    knotMesh.rotation.z = untieEase * 0.7;
+                    knotMesh.scale.setScalar(Math.max(0.01, 1 + 0.25 * Math.sin(untieP * Math.PI) - untieEase * 0.92));
+                    knotMat.opacity = Math.max(0, 1 - Math.pow(untieP, 1.4));
+                    dotMat.opacity = knotMat.opacity * 0.92;
+
+                    // Left & Right chubby bow loops spring apart, unfurl & flutter gracefully outward!
+                    leftWing.position.set(-0.04 - untieEase * 1.85, 0.08 + untieEase * 1.35, untieEase * 0.35);
+                    leftWing.rotation.set(untieEase * 0.65, -untieEase * 0.9, -0.06 + untieEase * 1.25);
+                    leftWing.scale.setScalar(Math.max(0.01, 1 - Math.pow(untieP, 1.7) * 0.85));
+                    leftWingMat.opacity = Math.max(0, 1 - Math.pow(untieP, 1.5));
+
+                    rightWing.position.set(0.04 + untieEase * 1.85, 0.08 + untieEase * 1.35, untieEase * 0.35);
+                    rightWing.rotation.set(untieEase * 0.65, untieEase * 0.9, 0.06 - untieEase * 1.25);
+                    rightWing.scale.setScalar(Math.max(0.01, 1 - Math.pow(untieP, 1.7) * 0.85));
+                    rightWingMat.opacity = Math.max(0, 1 - Math.pow(untieP, 1.5));
+
+                    // 4 Lid ribbons lift up & peel outward from center like an opening rose
+                    const lidRibP = Math.min(1, Math.max(0, (dt - 0.10) / 0.48));
+                    const lidRibE = easeOutCubic(lidRibP);
+                    lidRibbonPivots.forEach((ap) => {
+                        const a = ap.userData.angle;
+                        const push = lidRibE * 1.25;
+                        ap.position.set(Math.cos(a) * push, lidRibE * 0.95, -Math.sin(a) * push);
+                        ap.rotation.z = -lidRibE * 0.95;
+                        ap.scale.setScalar(Math.max(0.01, 1 - Math.pow(lidRibP, 1.6) * 0.8));
+                        ap.userData.mat.opacity = Math.max(0, 1 - Math.pow(lidRibP, 1.4));
+                    });
+
+                    // 4 Body vertical ribbons unfasten & peel outward around their bottom hinges!
+                    const bodyRibP = Math.min(1, Math.max(0, (dt - 0.14) / 0.50));
+                    const bodyRibE = easeOutCubic(bodyRibP);
+                    bodyRibbonPivots.forEach((bp) => {
+                        bp.rotation.x = bodyRibE * 1.42;
+                        bp.position.y = bp.userData.basePos.y - bodyRibE * 0.25;
+                        bp.userData.mat.opacity = Math.max(0, 1 - Math.pow(bodyRibP, 1.5));
+                    });
+
+                    // 3) PHASE 2 (0.40s -> 1.22s): Lid pops & swings dramatically open + Radiant Light & 3D Hearts Erupt!
+                    const openP = Math.min(1, Math.max(0, (dt - 0.40) / 0.72));
+                    if (openP > 0) {
+                        const openE = easeOutBack(Math.min(1, openP * 1.05));
+                        const openSmooth = easeOutCubic(openP);
+
+                        lidGroup.position.y = lidBaseY + openE * 1.28;
+                        lidGroup.position.x = -openSmooth * 0.58;
+                        lidGroup.position.z = -openSmooth * 0.62;
+                        lidGroup.rotation.x = -openSmooth * 0.96;
+                        lidGroup.rotation.z = openSmooth * 0.38;
+
+                        // Magical warm golden-pink light beams erupting out of the open box!
+                        innerGlow.intensity = Math.sin(Math.min(1, openP * 1.2) * Math.PI * 0.75) * 6.5;
+                        innerCoreMat.opacity = Math.min(0.95, openSmooth * 1.3);
+                        lightBeam.visible = true;
+                        lightBeam.scale.set(0.45 + openSmooth * 0.85, 0.3 + openSmooth * 1.05, 0.45 + openSmooth * 0.85);
+                        beamMat.opacity = Math.sin(openSmooth * Math.PI) * 0.42;
+
+                        // Gentle cinematic camera push toward the magic burst
+                        camera.position.z = camBasePos.z - openSmooth * 0.85;
+                        camera.position.y = camBasePos.y + openSmooth * 0.18;
+
+                        // One-time celebration confetti burst right as the lid pops!
+                        if (!confettiFiredForOpen && typeof confetti === 'function') {
+                            confettiFiredForOpen = true;
+                            confetti({
+                                particleCount: 75,
+                                spread: 75,
+                                startVelocity: 32,
+                                origin: { y: 0.48 },
+                                colors: ['#ff69b4', '#ffc6da', '#ffffff', '#ffd700']
+                            });
+                        }
+
+                        // Animate 34 erupting 3D hearts & golden stars!
+                        for (let i = 0; i < burstParticles.length; i++) {
+                            const bp = burstParticles[i];
+                            const u = bp.userData;
+                            const pt = (dt - 0.42) - u.delay;
+                            if (pt > 0) {
+                                bp.visible = true;
+                                const pNorm = Math.min(1, pt / 0.85);
+                                bp.position.set(
+                                    u.vx * pt,
+                                    0.18 + u.vy * pt - 1.35 * pt * pt,
+                                    u.vz * pt
+                                );
+                                bp.rotation.x = pt * u.spinX;
+                                bp.rotation.y = pt * u.spinY;
+                                const sc = u.scaleBase * Math.sin(Math.min(1, pNorm * 1.2) * Math.PI * 0.85);
+                                bp.scale.setScalar(Math.max(0.01, sc));
+                                bp.material.opacity = Math.max(0, 1 - Math.pow(pNorm, 2.2));
+                            }
+                        }
+                    }
                 }
 
-                // Animate orbiting golden sparkles
-                for (let i = 0; i < sparkMeshes.length; i++) {
-                    const sm = sparkMeshes[i];
+                // Animate orbiting fairy micro sparkles
+                for (let i = 0; i < ambientSparks.length; i++) {
+                    const sm = ambientSparks[i];
                     const d = sm.userData;
                     const a = d.angle + t * d.speed;
                     sm.position.set(
                         Math.cos(a) * d.radius,
-                        d.baseY + Math.sin(t * 1.9 + d.phase) * 0.16,
+                        d.baseY + Math.sin(t * 1.9 + d.phase) * 0.14,
                         Math.sin(a) * d.radius
                     );
                     sm.rotation.y = t * 1.6 + d.phase;
@@ -1349,6 +1661,30 @@
             finishCountdownToCandle();
         }
 
+        function playMagicUnwrapChime() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                const ac = new AC();
+                const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+                const t0 = ac.currentTime;
+                notes.forEach((freq, idx) => {
+                    const osc = ac.createOscillator();
+                    const gain = ac.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, t0 + idx * 0.11);
+                    gain.gain.setValueAtTime(0.0001, t0 + idx * 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.09, t0 + idx * 0.11 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + idx * 0.11 + 0.52);
+                    osc.connect(gain);
+                    gain.connect(ac.destination);
+                    osc.start(t0 + idx * 0.11);
+                    osc.stop(t0 + idx * 0.11 + 0.55);
+                });
+                setTimeout(() => { try { ac.close(); } catch (_) {} }, 1400);
+            } catch (_) {}
+        }
+
         function openGiftBox(box) {
             if (giftIsOpening) return;
             giftIsOpening = true;
@@ -1358,23 +1694,39 @@
             const giftBox = box || document.querySelector('.gift-stage');
             if (giftBox) giftBox.classList.add('opening');
             if (typeof gift3dOpenTrigger === 'function') gift3dOpenTrigger();
+            playMagicUnwrapChime();
 
-            // Start countdown + birthday song synchronously on her tap (100% iOS/Android compatible)
+            // Synchronously unlock #bgAudio inside the tap gesture (muted during the 1.25s 3D untie & open show!)
             if (audio) {
-                try { audio.currentTime = 0; } catch (_) {}
-                audio.play().catch(() => {});
+                try {
+                    audio.muted = true;
+                    audio.currentTime = 0;
+                    audio.play().catch(() => {});
+                } catch (_) {}
             }
 
-            countdownStartPerf = performance.now();
-            setCountdownDisplay('10');
+            // Let her watch the ribbon untie, bow flutter apart, lid pop open & 3D hearts burst (1.25s),
+            // then drop cleanly into the pure-black audio-synced countdown right at 0.00s ("10")!
+            setTimeout(() => {
+                if (audio) {
+                    try {
+                        audio.currentTime = 0;
+                        audio.muted = false;
+                        audio.volume = 1;
+                        if (audio.paused) audio.play().catch(() => {});
+                    } catch (_) {}
+                }
 
-            // Reveal pure black full-screen countdown right as "10" speaks in the audio
-            if (countdownOverlay) {
-                countdownOverlay.classList.remove('is-fading-out');
-                countdownOverlay.classList.add('is-active');
-            }
+                countdownStartPerf = performance.now();
+                setCountdownDisplay('10');
 
-            countdownRaf = requestAnimationFrame(tickCountdownSync);
+                if (countdownOverlay) {
+                    countdownOverlay.classList.remove('is-fading-out');
+                    countdownOverlay.classList.add('is-active');
+                }
+
+                countdownRaf = requestAnimationFrame(tickCountdownSync);
+            }, 1250);
         }
 
         function checkPassword() {

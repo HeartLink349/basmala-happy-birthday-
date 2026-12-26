@@ -6,6 +6,7 @@
     <title>Happy Birthday ✨</title>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;700;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
     <style>
         :root { 
             --dark-pink: #1a001a;
@@ -101,9 +102,9 @@
 
         .gift-stage {
             position: relative;
-            width: min(270px, 78vw);
-            height: 230px;
-            margin: 4px auto 12px;
+            width: min(296px, 84vw);
+            height: 268px;
+            margin: 0 auto 6px;
             padding: 0;
             border: 0;
             background: transparent;
@@ -111,6 +112,28 @@
             perspective: 1100px;
             transform-style: preserve-3d;
             outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .gift-stage:active {
+            transform: scale(0.95);
+        }
+
+        .gift-3d-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+            filter: drop-shadow(0 22px 34px rgba(255, 0, 180, 0.28));
+        }
+
+        .gift-stage.has-webgl .gift-box-3d {
+            display: none;
         }
 
         .gift-box-3d {
@@ -390,21 +413,22 @@
             font-family: 'Amiri', serif;
         }
 
-        /* ==================== AUDIO-SYNCED BLACK COUNTDOWN OVERLAY (10 -> 0 -> CANDLE) ==================== */
+        /* ==================== AUDIO-SYNCED FULL-SCREEN BLACK COUNTDOWN (10 -> 0 -> CANDLE) ==================== */
         .countdown-overlay {
             position: fixed;
             inset: 0;
             z-index: 2000;
             background: #000000;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 22px;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
             opacity: 0;
             pointer-events: none;
             visibility: hidden;
-            transition: opacity 0.35s ease, visibility 0.35s ease;
+            transition: opacity 0.28s ease, visibility 0.28s ease;
             overflow: hidden;
         }
 
@@ -419,99 +443,36 @@
             transition: opacity 0.55s ease;
         }
 
-        .countdown-ambient {
-            position: absolute;
-            width: min(360px, 85vw);
-            height: min(360px, 85vw);
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 105, 180, 0.14) 0%, rgba(255, 215, 0, 0.06) 42%, transparent 72%);
-            filter: blur(22px);
-            pointer-events: none;
-            animation: cdAmbientPulse 1.1s ease-in-out infinite alternate;
-        }
-
-        @keyframes cdAmbientPulse {
-            from { transform: scale(0.92); opacity: 0.55; }
-            to { transform: scale(1.12); opacity: 0.95; }
-        }
-
-        .countdown-top-icon {
-            position: relative;
-            z-index: 2;
-            font-size: 1.8rem;
-            letter-spacing: 4px;
-            filter: drop-shadow(0 0 12px rgba(255, 105, 180, 0.5));
-        }
-
-        .countdown-ring-wrap {
-            position: relative;
-            z-index: 2;
-            width: 196px;
-            height: 196px;
-            display: grid;
-            place-items: center;
-        }
-
-        .countdown-ring-svg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            transform: rotate(-90deg);
-        }
-
-        .countdown-ring-track {
-            fill: none;
-            stroke: rgba(255, 255, 255, 0.1);
-            stroke-width: 2.5;
-        }
-
-        .countdown-ring-progress {
-            fill: none;
-            stroke: url(#cdGrad);
-            stroke-width: 3.5;
-            stroke-linecap: round;
-            stroke-dasharray: 565.48;
-            stroke-dashoffset: 0;
-            transition: stroke-dashoffset 0.12s linear;
-        }
-
         .countdown-number {
             position: relative;
             z-index: 3;
-            font-family: 'Amiri', 'Cairo', serif;
-            font-size: clamp(4.6rem, 20vw, 6.4rem);
-            font-weight: 700;
-            line-height: 1;
+            font-family: 'Cairo', sans-serif;
+            font-size: min(94vw, 76vh);
+            font-weight: 900;
+            line-height: 0.88;
+            letter-spacing: -0.02em;
             color: #ffffff;
+            text-align: center;
             text-shadow:
-                0 0 28px rgba(255, 215, 0, 0.55),
-                0 0 54px rgba(255, 105, 180, 0.35);
+                0 0 42px rgba(255, 255, 255, 0.36),
+                0 0 90px rgba(255, 105, 180, 0.24);
             user-select: none;
+            will-change: transform, opacity;
+        }
+
+        .countdown-number.is-two-digit {
+            font-size: min(68vw, 60vh);
+            letter-spacing: -0.04em;
         }
 
         .countdown-number.is-pop {
-            animation: cdNumPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: cdNumPop 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         @keyframes cdNumPop {
-            0% { opacity: 0; transform: scale(1.65); filter: blur(6px); }
-            45% { opacity: 1; transform: scale(0.96); filter: blur(0); }
+            0% { opacity: 0; transform: scale(1.26); filter: blur(6px); }
+            55% { opacity: 1; transform: scale(0.98); filter: blur(0); }
             100% { opacity: 1; transform: scale(1); filter: blur(0); }
-        }
-
-        .countdown-bottom-heart {
-            position: relative;
-            z-index: 2;
-            font-size: 1.55rem;
-            color: rgba(255, 255, 255, 0.78);
-            text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
-            animation: cdHeartBeat 1s ease-in-out infinite;
-        }
-
-        @keyframes cdHeartBeat {
-            0%, 100% { transform: scale(1); opacity: 0.72; }
-            50% { transform: scale(1.18); opacity: 1; }
         }
 
         .video-container {
@@ -836,23 +797,7 @@
     </div>
 
     <div id="countdownOverlay" class="countdown-overlay" aria-live="polite" aria-label="عد تنازلي">
-        <div class="countdown-ambient" aria-hidden="true"></div>
-        <div class="countdown-top-icon" aria-hidden="true">🫶❤️</div>
-        <div class="countdown-ring-wrap">
-            <svg class="countdown-ring-svg" viewBox="0 0 200 200" aria-hidden="true">
-                <defs>
-                    <linearGradient id="cdGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#ffd700"/>
-                        <stop offset="55%" stop-color="#ff69b4"/>
-                        <stop offset="100%" stop-color="#ffffff"/>
-                    </linearGradient>
-                </defs>
-                <circle class="countdown-ring-track" cx="100" cy="100" r="90"></circle>
-                <circle class="countdown-ring-progress" id="countdownRingProgress" cx="100" cy="100" r="90"></circle>
-            </svg>
-            <div class="countdown-number" id="countdownNumber" dir="ltr">10</div>
-        </div>
-        <div class="countdown-bottom-heart" aria-hidden="true">♡</div>
+        <div class="countdown-number is-two-digit" id="countdownNumber" dir="ltr">10</div>
     </div>
 
     <audio id="bgAudio" preload="auto" playsinline>
@@ -861,7 +806,8 @@
 
     <section id="p1" class="page active" style="justify-content: center;">
         <div class="card-glass gift-card">
-            <button class="gift-stage" type="button" onclick="openGiftBox(this)" aria-label="افتحي الهدية">
+            <button class="gift-stage" id="giftStageBtn" type="button" onclick="openGiftBox(this)" aria-label="افتحي الهدية">
+                <canvas class="gift-3d-canvas" id="gift3dCanvas" aria-hidden="true"></canvas>
                 <span class="gift-box-3d">
                     <span class="gift-shadow"></span>
                     <span class="gift-glow"></span>
@@ -1044,6 +990,265 @@
         let countdownRaf = null;
         let countdownStartPerf = 0;
         let lastCountdownText = '';
+        let gift3dOpenTrigger = null;
+
+        /* ==================== STUDIO 3D PBR GIFT BOX (THREE.JS WEBGL) ==================== */
+        (function initLuxury3DGiftBox() {
+            const stage = document.getElementById('giftStageBtn');
+            const canvas3d = document.getElementById('gift3dCanvas');
+            if (!stage || !canvas3d || typeof THREE === 'undefined') return;
+
+            let renderer;
+            try {
+                renderer = new THREE.WebGLRenderer({ canvas: canvas3d, alpha: true, antialias: true, powerPreference: 'high-performance' });
+            } catch (_) {
+                return;
+            }
+
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.18;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
+            camera.position.set(0, 1.55, 6.2);
+            camera.lookAt(0, 0.1, 0);
+
+            // Soft 3-point luxury studio lighting
+            scene.add(new THREE.HemisphereLight(0xffdff4, 0x240028, 0.95));
+
+            const keyLight = new THREE.DirectionalLight(0xfff5ea, 1.65);
+            keyLight.position.set(3.5, 5.5, 4.8);
+            scene.add(keyLight);
+
+            const pinkRim = new THREE.PointLight(0xff4fc8, 2.2, 14);
+            pinkRim.position.set(-3.4, 2.4, -2.5);
+            scene.add(pinkRim);
+
+            const goldFill = new THREE.PointLight(0xffd67a, 1.4, 12);
+            goldFill.position.set(2.8, -1.2, 3.4);
+            scene.add(goldFill);
+
+            // Rounded beveled box helper (gives smooth studio highlights on every edge)
+            function createBeveledBlock(w, h, d, radius, bevel) {
+                const shape = new THREE.Shape();
+                const hw = w / 2 - radius;
+                const hd = d / 2 - radius;
+                shape.moveTo(-hw, -hd - radius);
+                shape.lineTo(hw, -hd - radius);
+                shape.quadraticCurveTo(hw + radius, -hd - radius, hw + radius, -hd);
+                shape.lineTo(hw + radius, hd);
+                shape.quadraticCurveTo(hw + radius, hd + radius, hw, hd + radius);
+                shape.lineTo(-hw, hd + radius);
+                shape.quadraticCurveTo(-hw - radius, hd + radius, -hw - radius, hd);
+                shape.lineTo(-hw - radius, -hd);
+                shape.quadraticCurveTo(-hw - radius, -hd - radius, -hw, -hd - radius);
+
+                const geo = new THREE.ExtrudeGeometry(shape, {
+                    depth: Math.max(0.05, h - bevel * 2),
+                    bevelEnabled: true,
+                    bevelThickness: bevel,
+                    bevelSize: bevel,
+                    bevelSegments: 6,
+                    curveSegments: 16
+                });
+                geo.rotateX(-Math.PI / 2);
+                geo.center();
+                return geo;
+            }
+
+            // Velvet satin magenta-berry box material
+            const boxMat = new THREE.MeshPhysicalMaterial({
+                color: 0xc21882,
+                emissive: 0x2a0020,
+                emissiveIntensity: 0.42,
+                roughness: 0.28,
+                metalness: 0.14,
+                clearcoat: 0.55,
+                clearcoatRoughness: 0.24
+            });
+
+            // Champagne gold metallic satin ribbon material
+            const ribbonMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffe0a3,
+                emissive: 0x5c3608,
+                emissiveIntensity: 0.25,
+                roughness: 0.18,
+                metalness: 0.72,
+                clearcoat: 0.85,
+                clearcoatRoughness: 0.14
+            });
+
+            const giftRoot = new THREE.Group();
+            scene.add(giftRoot);
+
+            // 1. Box Body (outer width = 1.78 + 0.16 = 1.94)
+            const bodyMesh = new THREE.Mesh(createBeveledBlock(1.78, 1.32, 1.78, 0.2, 0.08), boxMat);
+            bodyMesh.position.y = -0.34;
+            giftRoot.add(bodyMesh);
+
+            // Body ribbons cleanly hugging OUTSIDE all 4 vertical faces (outer span = 1.98 + 0.05 = 2.03 > 1.94)
+            const ribVertA = new THREE.Mesh(createBeveledBlock(0.32, 1.36, 1.99, 0.04, 0.022), ribbonMat);
+            ribVertA.position.y = -0.34;
+            giftRoot.add(ribVertA);
+
+            const ribVertB = new THREE.Mesh(createBeveledBlock(1.99, 1.36, 0.32, 0.04, 0.022), ribbonMat);
+            ribVertB.position.y = -0.34;
+            giftRoot.add(ribVertB);
+
+            // Inner golden surprise glow inside the box
+            const innerGlow = new THREE.PointLight(0xffd275, 0, 7);
+            innerGlow.position.set(0, 0.25, 0);
+            giftRoot.add(innerGlow);
+
+            // 2. Separate Overhanging 3D Beveled Lid (outer width = 1.98 + 0.16 = 2.14) + Sculpted Silk Bow
+            const lidGroup = new THREE.Group();
+            lidGroup.position.set(0, 0.44, 0);
+            giftRoot.add(lidGroup);
+
+            const lidMesh = new THREE.Mesh(createBeveledBlock(1.98, 0.42, 1.98, 0.22, 0.08), boxMat);
+            lidGroup.add(lidMesh);
+
+            // Lid ribbons cleanly wrapping OUTSIDE lid edges (outer span = 2.18 + 0.044 = 2.22 > 2.14)
+            const lidRibA = new THREE.Mesh(createBeveledBlock(0.34, 0.46, 2.18, 0.04, 0.022), ribbonMat);
+            lidGroup.add(lidRibA);
+
+            const lidRibB = new THREE.Mesh(createBeveledBlock(2.18, 0.46, 0.34, 0.04, 0.022), ribbonMat);
+            lidGroup.add(lidRibB);
+
+            // Sculpted luxury satin silk bow (2 graceful wide ribbon wings + 2 back accent loops + plush knot)
+            const bowGroup = new THREE.Group();
+            bowGroup.position.set(0, 0.24, 0);
+            lidGroup.add(bowGroup);
+
+            const wingGeo = new THREE.TorusGeometry(0.34, 0.092, 22, 48);
+            const leftWing = new THREE.Mesh(wingGeo, ribbonMat);
+            leftWing.scale.set(1.32, 0.72, 0.52);
+            leftWing.rotation.set(0.22, 0.26, 0.32);
+            leftWing.position.set(-0.36, 0.19, 0.04);
+            bowGroup.add(leftWing);
+
+            const rightWing = new THREE.Mesh(wingGeo, ribbonMat);
+            rightWing.scale.set(1.32, 0.72, 0.52);
+            rightWing.rotation.set(0.22, -0.26, -0.32);
+            rightWing.position.set(0.36, 0.19, 0.04);
+            bowGroup.add(rightWing);
+
+            const backLeft = new THREE.Mesh(wingGeo, ribbonMat);
+            backLeft.scale.set(1.02, 0.58, 0.46);
+            backLeft.rotation.set(-0.24, -0.55, 0.42);
+            backLeft.position.set(-0.22, 0.15, -0.22);
+            bowGroup.add(backLeft);
+
+            const backRight = new THREE.Mesh(wingGeo, ribbonMat);
+            backRight.scale.set(1.02, 0.58, 0.46);
+            backRight.rotation.set(-0.24, 0.55, -0.42);
+            backRight.position.set(0.22, 0.15, -0.22);
+            bowGroup.add(backRight);
+
+            const knot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 24), ribbonMat);
+            knot.scale.set(1.22, 0.88, 1.05);
+            knot.position.set(0, 0.14, 0.02);
+            bowGroup.add(knot);
+
+            // Floating ambient micro sparkles around the 3D box
+            const sparkCount = 18;
+            const sparkMeshes = [];
+            const sparkGeo = new THREE.OctahedronGeometry(0.045, 0);
+            const sparkMat = new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.85 });
+            for (let i = 0; i < sparkCount; i++) {
+                const sm = new THREE.Mesh(sparkGeo, sparkMat.clone());
+                const angle = (Math.PI * 2 * i) / sparkCount;
+                const radius = 1.48 + (i % 3) * 0.26;
+                sm.userData = {
+                    angle,
+                    radius,
+                    speed: 0.28 + (i % 4) * 0.08,
+                    baseY: -0.5 + (i % 5) * 0.34,
+                    phase: i * 1.1
+                };
+                scene.add(sm);
+                sparkMeshes.push(sm);
+            }
+
+            // Resize cleanly
+            function resize3d() {
+                const rect = stage.getBoundingClientRect();
+                const w = Math.max(180, Math.floor(rect.width));
+                const h = Math.max(180, Math.floor(rect.height));
+                renderer.setSize(w, h, false);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+            }
+            resize3d();
+            window.addEventListener('resize', resize3d);
+
+            // Subtle silky pointer tilt
+            let targetTiltX = 0, targetTiltY = 0;
+            let curTiltX = 0, curTiltY = 0;
+            stage.addEventListener('pointermove', (e) => {
+                const r = stage.getBoundingClientRect();
+                const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+                const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+                targetTiltY = nx * 0.32;
+                targetTiltX = ny * 0.18;
+            });
+            stage.addEventListener('pointerleave', () => {
+                targetTiltX = 0;
+                targetTiltY = 0;
+            });
+
+            let openingStart = null;
+            gift3dOpenTrigger = () => { openingStart = performance.now(); };
+
+            stage.classList.add('has-webgl');
+            const t0 = performance.now();
+
+            function renderLoop(now) {
+                if (!document.getElementById('p1').classList.contains('active') && !countdownOverlay.classList.contains('is-active')) {
+                    requestAnimationFrame(renderLoop);
+                    return;
+                }
+                const t = (now - t0) / 1000;
+                curTiltX += (targetTiltX - curTiltX) * 0.08;
+                curTiltY += (targetTiltY - curTiltY) * 0.08;
+
+                // Silky smooth float + gentle 3D turntable rotation
+                giftRoot.position.y = Math.sin(t * 1.65) * 0.11 - 0.06;
+                giftRoot.rotation.y = Math.sin(t * 0.72) * 0.42 + curTiltY;
+                giftRoot.rotation.x = 0.08 + Math.cos(t * 1.1) * 0.04 + curTiltX;
+
+                // Smooth lid open animation on tap
+                if (openingStart !== null) {
+                    const p = Math.min(1, (now - openingStart) / 480);
+                    const ease = 1 - Math.pow(1 - p, 3);
+                    lidGroup.position.y = 0.45 + ease * 1.15;
+                    lidGroup.rotation.x = -ease * 0.65;
+                    lidGroup.rotation.z = ease * 0.18;
+                    innerGlow.intensity = ease * 4.5;
+                }
+
+                // Animate orbiting golden sparkles
+                for (let i = 0; i < sparkMeshes.length; i++) {
+                    const sm = sparkMeshes[i];
+                    const d = sm.userData;
+                    const a = d.angle + t * d.speed;
+                    sm.position.set(
+                        Math.cos(a) * d.radius,
+                        d.baseY + Math.sin(t * 1.9 + d.phase) * 0.16,
+                        Math.sin(a) * d.radius
+                    );
+                    sm.rotation.y = t * 1.6 + d.phase;
+                    const s = 0.55 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.8 + d.phase));
+                    sm.scale.setScalar(s);
+                }
+
+                renderer.render(scene, camera);
+                requestAnimationFrame(renderLoop);
+            }
+            requestAnimationFrame(renderLoop);
+        })();
 
         // Exact audio-synced countdown cues matching countdown-song.mp4 (0.00s -> 11.95s, song drops at 12.00s)
         const COUNTDOWN_CUES = [
@@ -1060,11 +1265,9 @@
             { time: 10.70, text: '0' }
         ];
         const SONG_START_TIME = 11.95;
-        const RING_CIRCUMFERENCE = 2 * Math.PI * 90;
 
         const countdownOverlay = document.getElementById('countdownOverlay');
         const countdownNumber = document.getElementById('countdownNumber');
-        const countdownRingProgress = document.getElementById('countdownRingProgress');
 
         // After the 49s song finishes, seamlessly loop ONLY the song portion (skipping the 10->0 countdown)
         if (audio) {
@@ -1080,6 +1283,7 @@
             if (!countdownNumber || text === lastCountdownText) return;
             lastCountdownText = text;
             countdownNumber.textContent = text;
+            countdownNumber.classList.toggle('is-two-digit', text.length > 1);
             countdownNumber.classList.remove('is-pop');
             void countdownNumber.offsetWidth;
             countdownNumber.classList.add('is-pop');
@@ -1124,11 +1328,6 @@
                 ? audio.currentTime
                 : ((performance.now() - countdownStartPerf) / 1000);
 
-            if (countdownRingProgress) {
-                const ratio = Math.min(1, Math.max(0, elapsed / SONG_START_TIME));
-                countdownRingProgress.style.strokeDashoffset = (RING_CIRCUMFERENCE * ratio).toFixed(2);
-            }
-
             if (elapsed >= SONG_START_TIME) {
                 finishCountdownToCandle();
                 return;
@@ -1158,6 +1357,7 @@
 
             const giftBox = box || document.querySelector('.gift-stage');
             if (giftBox) giftBox.classList.add('opening');
+            if (typeof gift3dOpenTrigger === 'function') gift3dOpenTrigger();
 
             // Start countdown + birthday song synchronously on her tap (100% iOS/Android compatible)
             if (audio) {
@@ -1168,7 +1368,7 @@
             countdownStartPerf = performance.now();
             setCountdownDisplay('10');
 
-            // Reveal pure black countdown screen right as "10" speaks in the audio
+            // Reveal pure black full-screen countdown right as "10" speaks in the audio
             if (countdownOverlay) {
                 countdownOverlay.classList.remove('is-fading-out');
                 countdownOverlay.classList.add('is-active');

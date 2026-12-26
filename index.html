@@ -2107,7 +2107,52 @@
                 o.start(t); o.stop(t + 0.25);
             }
 
-            return { unlock, step, pluck4, place5Sparkle, blowWind, yoink, splatBoing, giggle, steamAngry, slipThud, wipeFace, panicEek };
+            function gotchaLift() {
+                const c = ensure(); if (!c) return;
+                const t = c.currentTime;
+                const o = c.createOscillator(), g = c.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(240, t);
+                o.frequency.exponentialRampToValueAtTime(680, t + 0.18);
+                o.frequency.exponentialRampToValueAtTime(520, t + 0.28);
+                g.gain.setValueAtTime(0.001, t);
+                g.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
+                o.connect(g); g.connect(c.destination);
+                o.start(t); o.stop(t + 0.32);
+            }
+
+            function softPlop() {
+                const c = ensure(); if (!c) return;
+                const t = c.currentTime;
+                const o = c.createOscillator(), g = c.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(210, t);
+                o.frequency.exponentialRampToValueAtTime(88, t + 0.14);
+                g.gain.setValueAtTime(0.001, t);
+                g.gain.exponentialRampToValueAtTime(0.22, t + 0.018);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+                o.connect(g); g.connect(c.destination);
+                o.start(t); o.stop(t + 0.18);
+            }
+
+            function magicTextChime() {
+                const c = ensure(); if (!c) return;
+                const t = c.currentTime;
+                [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, idx) => {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.type = 'sine';
+                    const st = t + idx * 0.14;
+                    o.frequency.setValueAtTime(f, st);
+                    g.gain.setValueAtTime(0.0001, st);
+                    g.gain.exponentialRampToValueAtTime(0.11, st + 0.035);
+                    g.gain.exponentialRampToValueAtTime(0.0001, st + 0.65);
+                    o.connect(g); g.connect(c.destination);
+                    o.start(st); o.stop(st + 0.68);
+                });
+            }
+
+            return { unlock, step, pluck4, place5Sparkle, blowWind, yoink, splatBoing, giggle, steamAngry, slipThud, wipeFace, panicEek, gotchaLift, softPlop, magicTextChime };
         })();
 
         window.unlockSceneAudio = () => SceneSFX.unlock();
@@ -2131,7 +2176,7 @@
             if (!canvasEl) return null;
             const ctx = canvasEl.getContext('2d');
             const LW = 520, LH = 440;
-            const GROUND_Y = 352;
+            const GROUND_Y = 368;
             const INK = '#4C2721';
 
             if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -2864,6 +2909,45 @@
                     ctx.fill();
                     ctx.lineWidth = 3.2;
                     ctx.stroke();
+                } else if (mood === 'amazed') {
+                    // Pure starry-eyed wonder gazing UP at the handwritten birthday wish! ✨
+                    ctx.fillStyle = INK;
+                    ctx.beginPath();
+                    ctx.arc(-20, -7, 8.2, 0, Math.PI * 2);
+                    ctx.arc(20, -7, 8.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Twinkling golden-white 4-point star reflections inside BOTH eyes!
+                    const stPulse = 0.85 + Math.sin(time * 9) * 0.2;
+                    [-20, 20].forEach((ex) => {
+                        ctx.save();
+                        ctx.translate(ex + 1, -9);
+                        ctx.scale(stPulse, stPulse);
+                        ctx.fillStyle = '#FFF6B8';
+                        ctx.beginPath();
+                        for (let k = 0; k < 8; k++) {
+                            const r = k % 2 === 0 ? 5.2 : 1.7;
+                            const a = (k * Math.PI) / 4;
+                            if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                            else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    });
+                    // Tiny secondary glossy white dot
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(-23, -4, 1.8, 0, Math.PI * 2);
+                    ctx.arc(17, -4, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Cute amazed little open 'o' wonder smile!
+                    ctx.fillStyle = '#F67C8C';
+                    ctx.lineWidth = 3.2;
+                    ctx.strokeStyle = INK;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 10, 6.2, 7.6, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
                 }
                 ctx.restore();
 
@@ -3104,6 +3188,134 @@
                 ctx.restore();
             }
 
+            // Chic Luxury Handwritten Arabic Calligraphy Reveal ("كل سنه وانتي طيبه") writing smoothly RTL!
+            function drawChicWishReveal(progress, time) {
+                if (progress <= 0) return;
+                const text = 'كل سنه وانتي طيبه';
+                const cx = LW / 2;
+                const ty = 64;
+                const writeP = clamp01(progress / 0.58);
+                const easeW = easeInOut(writeP);
+
+                ctx.save();
+                ctx.font = '700 40px "Amiri", serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const metrics = ctx.measureText(text);
+                const tw = Math.max(250, metrics.width + 26);
+                const rightEdge = cx + tw / 2;
+                const revealW = tw * easeW;
+                const penX = rightEdge - revealW;
+
+                // Soft glowing warm parchment-gold halo behind the written letters
+                const haloAlpha = Math.min(0.75, easeW * 0.9);
+                const halo = ctx.createRadialGradient(cx, ty, 12, cx, ty, 175);
+                halo.addColorStop(0, `rgba(255, 248, 224, ${haloAlpha.toFixed(3)})`);
+                halo.addColorStop(0.55, `rgba(184, 137, 74, ${(haloAlpha * 0.16).toFixed(3)})`);
+                halo.addColorStop(1, 'rgba(228, 211, 195, 0)');
+                ctx.fillStyle = halo;
+                ctx.beginPath();
+                ctx.ellipse(cx, ty, 185, 52, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Smooth RTL calligraphic clip reveal (writes right -> left!)
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(penX - 6, ty - 48, revealW + 18, 96);
+                ctx.clip();
+
+                // Subtle warm cream outer glow + crisp editorial ink-black calligraphy
+                ctx.shadowColor = 'rgba(255, 250, 240, 0.9)';
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = '#0D0908';
+                ctx.fillText(text, cx, ty);
+                ctx.restore();
+
+                // Glowing golden-burgundy calligraphy sparkle tip gliding across as it writes!
+                if (writeP > 0.02 && writeP < 0.98) {
+                    const py = ty + Math.sin(writeP * 22) * 8;
+                    ctx.save();
+                    ctx.translate(penX, py);
+                    ctx.rotate(time * 5);
+                    ctx.fillStyle = '#D9A75A';
+                    ctx.shadowColor = '#FFE49E';
+                    ctx.shadowBlur = 14;
+                    ctx.beginPath();
+                    for (let k = 0; k < 8; k++) {
+                        const r = k % 2 === 0 ? 11 : 3.5;
+                        const a = (k * Math.PI) / 4;
+                        if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Chic velvet-burgundy tapered flourish line + center diamond ✦ drawing gracefully underneath!
+                const lineP = easeOut(clamp01((progress - 0.36) / 0.32));
+                if (lineP > 0.01) {
+                    const halfLen = 112 * lineP;
+                    const ly = ty + 34;
+                    const grad = ctx.createLinearGradient(cx - halfLen, ly, cx + halfLen, ly);
+                    grad.addColorStop(0, 'rgba(110, 10, 22, 0)');
+                    grad.addColorStop(0.22, 'rgba(110, 10, 22, 0.85)');
+                    grad.addColorStop(0.5, '#470609');
+                    grad.addColorStop(0.78, 'rgba(110, 10, 22, 0.85)');
+                    grad.addColorStop(1, 'rgba(110, 10, 22, 0)');
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 2.4;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - halfLen, ly);
+                    ctx.lineTo(cx + halfLen, ly);
+                    ctx.stroke();
+
+                    // Tiny luxury gold-burgundy center diamond
+                    ctx.save();
+                    ctx.translate(cx, ly);
+                    ctx.scale(lineP, lineP);
+                    ctx.fillStyle = '#720A16';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -5); ctx.lineTo(5, 0); ctx.lineTo(0, 5); ctx.lineTo(-5, 0);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Gentle twinkling golden & burgundy stardust orbiting the chic wish once written!
+                if (progress > 0.45) {
+                    const stAlpha = clamp01((progress - 0.45) / 0.25);
+                    const pts = [
+                        { x: cx - 155, y: ty - 14, s: 6.5, p: 0.4, c: '#C99A52' },
+                        { x: cx + 158, y: ty - 10, s: 7.0, p: 1.7, c: '#8A1120' },
+                        { x: cx - 122, y: ty + 24, s: 5.0, p: 2.8, c: '#8A1120' },
+                        { x: cx + 128, y: ty + 22, s: 5.5, p: 3.9, c: '#C99A52' },
+                        { x: cx - 42,  y: ty - 34, s: 4.8, p: 5.1, c: '#C99A52' },
+                        { x: cx + 48,  y: ty - 32, s: 5.2, p: 0.9, c: '#8A1120' }
+                    ];
+                    pts.forEach((pt) => {
+                        const tw = 0.45 + 0.55 * Math.sin(time * 4.5 + pt.p);
+                        ctx.save();
+                        ctx.translate(pt.x, pt.y + Math.sin(time * 2.4 + pt.p) * 3);
+                        ctx.globalAlpha = stAlpha * tw;
+                        ctx.fillStyle = pt.c;
+                        ctx.beginPath();
+                        for (let k = 0; k < 8; k++) {
+                            const r = k % 2 === 0 ? pt.s : pt.s * 0.28;
+                            const a = (k * Math.PI) / 4;
+                            if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                            else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    });
+                }
+
+                ctx.restore();
+            }
+
             function drawFX(dt) {
                 // Dust clouds
                 for (let i = dustClouds.length - 1; i >= 0; i--) {
@@ -3247,53 +3459,55 @@
                 let dizzyInfo = null;
                 let laughInfo = null;
                 let speedDir = 0;
+                let wishRevealP = 0;
+                let drawBrownOnTop = false;
 
-                // ===== ACT 1: White Bear stands ALONE in center holding '14' cake (0.0s -> 1.1s) =====
+                // ===== ACT 1: White Bear stands ALONE in center holding '14' cake (2.0s — calm & clear!) =====
                 if (phase === 'INTRO_SOLO') {
                     white.x = 260;
                     white.facing = 1;
                     white.holdingCake = true;
                     cake.x = 260;
-                    cake.y = GROUND_Y - 36 + Math.sin(time * 2.6) * 2.5;
+                    cake.y = GROUND_Y - 36 + Math.sin(time * 2.3) * 2.5;
                     cake.rightDigit = '4';
-                    if (pt >= 1.1) transitionPhase('BROWN_ENTER', now);
+                    if (pt >= 2.0) transitionPhase('BROWN_ENTER', now);
                 }
 
-                // ===== ACT 2: Brown Bear walks in from left with EMPTY paws toward White Bear (1.1s -> 2.45s) =====
+                // ===== ACT 2: Brown Bear walks in from left with EMPTY paws toward White Bear (2.25s — unhurried!) =====
                 else if (phase === 'BROWN_ENTER') {
-                    const p = easeInOut(pt / 1.35);
+                    const p = easeInOut(pt / 2.2);
                     white.x = lerp(260, 342, p);
-                    white.facing = -1; // Faces left toward incoming Brown Bear & cake!
+                    white.facing = -1;
                     white.holdingCake = true;
-                    cake.x = white.x - 62; // Held cleanly in White Bear's paws in front of him!
-                    cake.y = GROUND_Y - 36 + Math.sin(time * 2.6) * 2.5;
+                    cake.x = white.x - 62;
+                    cake.y = GROUND_Y - 36 + Math.sin(time * 2.3) * 2.5;
                     cake.rightDigit = '4';
 
                     brown.visible = true;
                     brown.x = lerp(-90, 152, p);
                     brown.facing = 1;
-                    brown.holdingCake = false; // Strictly empty paws!
-                    brown.walkPhase = pt * 11.5;
-                    brown.walkAmp = pt < 1.25 ? 1 : clamp01((1.35 - pt) / 0.1);
+                    brown.holdingCake = false;
+                    brown.walkPhase = pt * 9.2;
+                    brown.walkAmp = pt < 2.05 ? 1 : clamp01((2.2 - pt) / 0.15);
                     brown.mood = 'excited';
 
-                    const stepIdx = Math.floor(pt * 4.4);
-                    if (stepIdx !== lastStepTick && pt < 1.25) {
+                    const stepIdx = Math.floor(pt * 3.6);
+                    if (stepIdx !== lastStepTick && pt < 2.05) {
                         lastStepTick = stepIdx;
                         SceneSFX.step(stepIdx % 2 === 0 ? 250 : 300);
                         spawnDust(brown.x - 24, GROUND_Y - 2, 1);
                     }
-                    if (pt >= 1.38) transitionPhase('SWAP_4_TO_5', now);
+                    if (pt >= 2.28) transitionPhase('SWAP_4_TO_5', now);
                 }
 
-                // ===== ACT 3: Brown Bear removes '4' and installs '5' -> '15'! (3.1s total) =====
+                // ===== ACT 3: Brown Bear removes '4' and installs '5' -> '15'! (4.5s — crystal-clear relaxed tempo!) =====
                 else if (phase === 'SWAP_4_TO_5') {
                     white.x = 342;
                     white.facing = -1;
                     white.holdingCake = true;
-                    white.mood = pt < 2.25 ? 'happy' : 'excited';
+                    white.mood = pt < 3.4 ? 'happy' : 'excited';
                     cake.x = 280;
-                    cake.y = GROUND_Y - 36 + Math.sin(time * 2.6) * 2.5;
+                    cake.y = GROUND_Y - 36 + Math.sin(time * 2.3) * 2.5;
                     const slotX = cake.x + 13;
                     const slotY = cake.y - 53;
 
@@ -3301,25 +3515,24 @@
                     brown.facing = 1;
                     brown.holdingCake = false;
 
-                    if (pt < 0.75) {
-                        // 3a. Brown Bear leans in & reaches right paw to grab '4'
-                        const p = easeInOut(pt / 0.75);
+                    if (pt < 1.05) {
+                        // 3a. Brown Bear leans in gently & reaches paw to grab '4'
+                        const p = easeInOut(pt / 1.05);
                         brown.x = lerp(152, 178, p);
                         brown.bodyTilt = lerp(0, 0.14, p);
                         brown.rightArm = lerp(-0.35, -1.65, p);
                         brown.mood = 'cheeky';
                         cake.rightDigit = '4';
                         cake.rightOnCake = true;
-                    } else if (pt < 1.45) {
-                        // 3b. Brown Bear visibly LIFTS '4' up out of cake & tosses it away!
+                    } else if (pt < 2.15) {
+                        // 3b. Brown Bear clearly LIFTS '4' out of the cake & tosses it away!
                         if (!sfxFlags.pluck4) { sfxFlags.pluck4 = true; SceneSFX.pluck4(); }
-                        const p = easeOut((pt - 0.75) / 0.70);
+                        const p = easeOut((pt - 1.05) / 1.10);
                         brown.x = lerp(178, 162, p);
                         brown.bodyTilt = lerp(0.14, -0.08, p);
                         brown.rightArm = lerp(-1.65, -2.35, p);
                         brown.mood = 'cheeky';
                         cake.rightOnCake = false;
-                        // Loose '4' lifts clearly upward then arcs away over Brown Bear's shoulder!
                         const arcX = lerp(slotX, slotX - 155, p);
                         const arcY = slotY - Math.sin(p * Math.PI) * 95 + p * p * 35;
                         looseCandle = {
@@ -3330,15 +3543,14 @@
                             scale: Math.max(0.05, 1 - Math.max(0, (p - 0.55) / 0.45)),
                             flameOn: p < 0.35
                         };
-                    } else if (pt < 2.35) {
-                        // 3c. Brown Bear brings bright new '5' up and lowers it smoothly into the slot next to '1'!
-                        const p = easeInOut((pt - 1.45) / 0.90);
+                    } else if (pt < 3.45) {
+                        // 3c. Brown Bear brings bright new '5' in his paw & lowers it smoothly beside '1'!
+                        const p = easeInOut((pt - 2.15) / 1.30);
                         brown.x = lerp(162, 180, p);
                         brown.bodyTilt = lerp(-0.08, 0.13, p);
                         brown.rightArm = lerp(-2.15, -1.55, p);
                         brown.mood = 'excited';
                         cake.rightOnCake = false;
-                        // Clear visible trajectory of '5': held cleanly in Brown Bear's raised paw then lowered into slot beside '1'!
                         const fromX = brown.x + 56;
                         const fromY = GROUND_Y - 96;
                         const mx = lerp(fromX, slotX, p);
@@ -3352,13 +3564,13 @@
                             flameOn: false
                         };
                     } else {
-                        // 3d. '5' lands in place -> '15' ignites with sparkles + chime!
+                        // 3d. '5' lands cleanly -> '15' lights up with sparkles + chime!
                         if (!sfxFlags.place5) {
                             sfxFlags.place5 = true;
                             SceneSFX.place5Sparkle();
-                            spawnSparkles(slotX, slotY - 18, 16);
+                            spawnSparkles(slotX, slotY - 18, 18);
                         }
-                        const p = easeOut((pt - 2.35) / 0.70);
+                        const p = easeOut((pt - 3.45) / 1.0);
                         brown.x = lerp(180, 146, p);
                         brown.bodyTilt = lerp(0.13, 0, p);
                         brown.rightArm = lerp(-1.55, -0.35, p);
@@ -3369,16 +3581,16 @@
                         cake.scaleY = 1 - Math.sin(p * Math.PI) * 0.06;
                     }
 
-                    if (pt >= 3.08) {
+                    if (pt >= 4.50) {
                         transitionPhase('READY_TO_BLOW', now);
                         if (pendingBlow) {
                             pendingBlow = false;
-                            setTimeout(() => { if (phase === 'READY_TO_BLOW') triggerBlowNow(); }, 420);
+                            setTimeout(() => { if (phase === 'READY_TO_BLOW') triggerBlowNow(); }, 550);
                         }
                     }
                 }
 
-                // ===== ACT 4: Ready & waiting for real mic blow or tap on #candleArea ('15' glowing!) =====
+                // ===== ACT 4: Ready & waiting for real mic blow or tap/Space on #candleArea ('15' glowing!) =====
                 else if (phase === 'READY_TO_BLOW') {
                     white.x = 342;
                     white.facing = -1;
@@ -3389,17 +3601,17 @@
                     brown.facing = 1;
                     brown.mood = 'happy';
                     cake.x = 280;
-                    cake.y = GROUND_Y - 36 + Math.sin(time * 2.6) * 2.5;
+                    cake.y = GROUND_Y - 36 + Math.sin(time * 2.3) * 2.5;
                     cake.rightDigit = '5';
                     cake.rightOnCake = true;
                     cake.flameOn = true;
                 }
 
-                // ===== ACT 5: White Bear blows out '15' candles with moving wind + smoke! (1.45s) =====
+                // ===== ACT 5: White Bear blows out '15' candles with moving wind + smoke! (2.1s — relaxed!) =====
                 else if (phase === 'BLOWING') {
                     if (!sfxFlags.blow) {
                         sfxFlags.blow = true;
-                        if (audio && !sceneSoundMuted) audio.volume = 0.52; // Gently duck bg music so blow & prank SFX pop!
+                        if (audio && !sceneSoundMuted) audio.volume = 0.50;
                         SceneSFX.blowWind();
                     }
                     white.x = 342;
@@ -3413,8 +3625,8 @@
                     cake.rightDigit = '5';
                     cake.rightOnCake = true;
 
-                    if (pt < 0.92) {
-                        const bp = clamp01(pt / 0.88);
+                    if (pt < 1.30) {
+                        const bp = clamp01(pt / 1.25);
                         white.bodyTilt = Math.sin(bp * Math.PI) * 0.14;
                         white.mood = 'blowing';
                         brown.mood = 'excited';
@@ -3430,17 +3642,18 @@
                         white.mood = 'happy';
                         brown.mood = 'cheeky';
                         cake.flameOn = false;
-                        if (pt < 1.35 && Math.random() < 0.35) {
+                        if (pt < 1.95 && Math.random() < 0.35) {
                             spawnSmoke(cake.x - 13, cake.y - 86);
                             spawnSmoke(cake.x + 13, cake.y - 86);
                         }
                     }
 
-                    if (pt >= 1.45) transitionPhase('PRANK', now);
+                    if (pt >= 2.10) transitionPhase('PRANK', now);
                 }
 
-                // ===== ACT 6: COMEDY PRANK 😂 — Brown Bear snatches cake & SMASHES it into White Bear's face! (2.15s) =====
+                // ===== ACT 6: COMEDY PRANK 😂 — Brown Bear snatches cake & SMASHES it into White Bear's face! (2.5s) =====
                 else if (phase === 'PRANK') {
+                    drawBrownOnTop = true;
                     white.x = 348;
                     white.facing = -1;
                     brown.visible = true;
@@ -3448,9 +3661,9 @@
                     cake.rightDigit = '5';
                     cake.flameOn = false;
 
-                    if (pt < 0.32) {
-                        // 6a. Brown Bear flashes mischievous smirk & gears up!
-                        const p = easeInOut(pt / 0.32);
+                    if (pt < 0.55) {
+                        // 6a. Cheeky plot smirk
+                        const p = easeInOut(pt / 0.55);
                         brown.x = lerp(146, 168, p);
                         brown.scaleX = 1 + 0.06 * p;
                         brown.scaleY = 1 - 0.07 * p;
@@ -3459,10 +3672,10 @@
                         white.mood = 'happy';
                         cake.x = 280;
                         cake.y = GROUND_Y - 36;
-                    } else if (pt < 0.72) {
-                        // 6b. Brown Bear SNATCHES the cake right out of White Bear's paws!
+                    } else if (pt < 1.12) {
+                        // 6b. SNATCH!
                         if (!sfxFlags.yoink) { sfxFlags.yoink = true; SceneSFX.yoink(); }
-                        const p = easeOut((pt - 0.32) / 0.40);
+                        const p = easeOut((pt - 0.55) / 0.57);
                         brown.x = lerp(168, 224, p);
                         brown.bodyTilt = 0.14;
                         brown.holdingCake = true;
@@ -3471,13 +3684,12 @@
                         white.mood = 'shocked';
                         white.rightArm = -1.2 * p;
                         white.leftArm = 1.0 * p;
-                        // Cake zips into Brown Bear's paws & winds up back slightly!
                         cake.x = lerp(280, brown.x + 18, p);
                         cake.y = lerp(GROUND_Y - 36, GROUND_Y - 98, p);
                         cake.rot = lerp(0, -0.35, p);
-                    } else if (pt < 1.02) {
-                        // 6c. Brown Bear SWINGS & SMASHES the cake right onto White Bear's face!!
-                        const p = easeOut((pt - 0.72) / 0.30);
+                    } else if (pt < 1.52) {
+                        // 6c. SMASH into White Bear's face!
+                        const p = easeOut((pt - 1.12) / 0.40);
                         brown.x = lerp(224, 266, p);
                         brown.bodyTilt = lerp(-0.12, 0.28, p);
                         brown.rightArm = -1.7;
@@ -3492,115 +3704,146 @@
                         cake.x = lerp(242, white.x - 16, p);
                         cake.y = lerp(GROUND_Y - 98, GROUND_Y - 102, p);
                         cake.rot = lerp(-0.35, 1.32, p);
-                        cake.smashed = p > 0.75;
-                        cake.scaleX = p > 0.75 ? 1.15 : 1;
-                        cake.scaleY = p > 0.75 ? 0.82 : 1;
+                        cake.smashed = p > 0.72;
+                        cake.scaleX = p > 0.72 ? 1.15 : 1;
+                        cake.scaleY = p > 0.72 ? 0.82 : 1;
 
-                        if (p > 0.75) {
+                        if (p > 0.72) {
                             if (!sfxFlags.splat) {
                                 sfxFlags.splat = true;
                                 SceneSFX.splatBoing();
                                 shakeAmp = 8.5;
                                 spawnCreamBurst(white.x - 10, GROUND_Y - 98);
                             }
-                            white.creamSplat = clamp01((p - 0.75) / 0.25);
-                            burstInfo = { x: white.x - 14, y: GROUND_Y - 104, progress: clamp01((p - 0.75) / 0.65) };
+                            white.creamSplat = clamp01((p - 0.72) / 0.28);
+                            burstInfo = { x: white.x - 14, y: GROUND_Y - 104, progress: clamp01((p - 0.72) / 0.65) };
                         }
                     } else {
-                        // 6d. Short shocked reaction beat before blinded chase starts!
-                        const rp = (pt - 1.02) / 0.72;
-                        if (rp < 0.65) {
-                            burstInfo = { x: 356, y: GROUND_Y - 104, progress: 0.38 + rp * 1.1 };
+                        // 6d. Reaction beat before the first blind chase pass!
+                        const rp = (pt - 1.52) / 0.98;
+                        if (rp < 0.55) {
+                            burstInfo = { x: 356, y: GROUND_Y - 104, progress: 0.35 + rp * 1.1 };
                         }
-                        if (!sfxFlags.giggle && pt > 1.12) { sfxFlags.giggle = true; SceneSFX.giggle(); }
+                        if (!sfxFlags.giggle && pt > 1.65) { sfxFlags.giggle = true; SceneSFX.giggle(); }
 
-                        const backP = easeOut(Math.min(1, (pt - 1.02) / 0.45));
+                        const backP = easeOut(Math.min(1, (pt - 1.52) / 0.55));
                         brown.x = lerp(266, 206, backP);
-                        brown.bodyTilt = Math.sin(time * 24) * 0.06;
+                        brown.bodyTilt = Math.sin(time * 20) * 0.06;
                         brown.holdingCake = true;
                         brown.mood = 'giggle';
 
                         cake.x = brown.x + 48;
-                        cake.y = GROUND_Y - 48 + Math.sin(time * 24) * 3;
+                        cake.y = GROUND_Y - 48 + Math.sin(time * 20) * 3;
                         cake.rot = 0.08;
                         cake.smashed = true;
 
-                        white.x = lerp(370, 360, backP);
+                        white.x = lerp(370, 366, backP);
                         white.holdingCake = false;
                         white.creamSplat = 1;
-                        white.mood = pt < 1.38 ? 'shocked' : 'angry';
-                        white.showAnger = pt >= 1.38;
+                        white.mood = pt < 2.02 ? 'shocked' : 'angry';
+                        white.showAnger = pt >= 2.02;
                         white.bodyTilt = lerp(-0.24, 0, backP);
                     }
 
-                    if (pt >= 1.72) transitionPhase('BLIND_TRIP', now);
+                    if (pt >= 2.50) transitionPhase('BLIND_CHASE_AND_FALL', now);
                 }
 
-                // ===== ACT 7: BLIND TRIP, BROWN BEAR LAUGHS & WHITE BEAR WIPES FACE FURIOUSLY 😂 (3.75s) =====
-                else if (phase === 'BLIND_TRIP') {
+                // ===== ACT 7: BLIND CHASE PASS 1 -> ON RETURN PASS 2 TRIPS & FALLS -> BROWN LAUGHS -> WHITE WIPES FACE 😂 (7.8s) =====
+                else if (phase === 'BLIND_CHASE_AND_FALL') {
                     brown.visible = true;
                     brown.holdingCake = true;
                     cake.flameOn = false;
                     cake.smashed = true;
                     white.holdingCake = false;
 
-                    if (pt < 0.75) {
-                        // Brown Bear runs left; Blinded White Bear (face full of cream!) stumbles after him blindly!
-                        const p = clamp01(pt / 0.75);
+                    if (pt < 1.85) {
+                        // 7a. PASS 1 (DOES NOT FALL YET!): Brown Bear escapes LEFT across screen; blinded White Bear chases him all the way off LEFT!
+                        const p = clamp01(pt / 1.85);
                         brown.facing = -1;
-                        brown.x = lerp(206, 122, easeOut(p));
+                        brown.x = lerp(206, -135, easeInOut(p));
                         brown.mood = 'giggle';
                         brown.walkAmp = 1.15;
-                        brown.walkPhase = pt * 20;
-                        brown.bodyTilt = 0.14;
-                        cake.x = brown.x - 42;
-                        cake.y = GROUND_Y - 50 + Math.sin(pt * 20) * 4;
+                        brown.walkPhase = pt * 17;
+                        brown.bodyTilt = 0.15;
+                        cake.x = brown.x - 46;
+                        cake.y = GROUND_Y - 50 + Math.sin(pt * 17) * 4;
                         cake.rot = -0.1;
 
-                        // Blinded White Bear gropes forward with outstretched paws, wobbling because he can't see!
+                        // Blinded White Bear chases blindly left with outstretched groping arms!
                         white.facing = -1;
-                        white.x = lerp(392, 366, p);
+                        white.x = lerp(366, -45, clamp01((pt - 0.14) / 1.71));
                         white.creamSplat = 1;
                         white.mood = 'angry';
                         white.showAnger = true;
-                        white.walkAmp = 1.05;
-                        white.walkPhase = pt * 18;
-                        white.bodyTilt = 0.12 + Math.sin(pt * 16) * 0.12;
+                        white.walkAmp = 1.1;
+                        white.walkPhase = pt * 16;
+                        white.bodyTilt = 0.14 + Math.sin(pt * 13) * 0.10;
+                        white.leftArm = -1.55 + Math.sin(pt * 13) * 0.24;
+                        white.rightArm = -1.45 - Math.sin(pt * 13) * 0.24;
+
+                        const stepTick = Math.floor(pt * 6.5);
+                        if (stepTick !== lastRunTick) {
+                            lastRunTick = stepTick;
+                            SceneSFX.step(285 + (stepTick % 2) * 65);
+                            if (white.x > 0 && white.x < LW) spawnDust(white.x + 26, GROUND_Y - 2, -1);
+                            if (brown.x > 0 && brown.x < LW) spawnDust(brown.x + 26, GROUND_Y - 2, -1);
+                        }
+                    } else if (pt < 2.95) {
+                        // 7b. RETURN PASS 2 (LEFT -> RIGHT): Both come running BACK across stage!
+                        const p = clamp01((pt - 1.85) / 1.10);
+                        brown.facing = 1;
+                        brown.x = lerp(-120, 386, easeOut(p));
+                        brown.mood = 'giggle';
+                        brown.walkAmp = 1.15;
+                        brown.walkPhase = pt * 17;
+                        brown.bodyTilt = 0.14;
+                        cake.x = brown.x + 46;
+                        cake.y = GROUND_Y - 50 + Math.sin(pt * 17) * 4;
+                        cake.rot = 0.1;
+
+                        white.facing = 1;
+                        white.x = lerp(-230, 174, p);
+                        white.creamSplat = 1;
+                        white.mood = 'angry';
+                        white.showAnger = true;
+                        white.walkAmp = 1.1;
+                        white.walkPhase = pt * 16;
+                        white.bodyTilt = 0.12 + Math.sin(pt * 15) * 0.13;
                         white.leftArm = -1.55 + Math.sin(pt * 14) * 0.25;
                         white.rightArm = -1.45 - Math.sin(pt * 14) * 0.25;
 
-                        const stepTick = Math.floor(pt * 8);
+                        const stepTick = Math.floor(pt * 6.5);
                         if (stepTick !== lastRunTick) {
                             lastRunTick = stepTick;
-                            SceneSFX.step(300 + (stepTick % 2) * 70);
-                            spawnDust(white.x + 24, GROUND_Y - 2, -1);
+                            SceneSFX.step(285 + (stepTick % 2) * 65);
+                            if (white.x > 0) spawnDust(white.x - 26, GROUND_Y - 2, 1);
                         }
-                    } else if (pt < 1.30) {
-                        // 7b. SLIP & CRASH FALL! White Bear trips because he's blinded by cream!
+                    } else if (pt < 3.65) {
+                        // 7c. RIGHT ON THE WAY BACK — SLIP & FALL! White Bear trips forward onto his face! 😂
                         if (!sfxFlags.slip) {
                             sfxFlags.slip = true;
                             SceneSFX.slipThud();
                         }
-                        const fp = clamp01((pt - 0.75) / 0.42);
+                        const fp = clamp01((pt - 2.95) / 0.56);
                         const fallEase = easeOut(fp);
 
-                        // Brown Bear skids to a stop on left & turns around to look!
-                        brown.x = lerp(122, 122, fallEase);
-                        brown.facing = fp > 0.55 ? 1 : -1;
+                        // Brown Bear skids to a stop on the right (x=392) & spins around facing LEFT to laugh!
+                        brown.x = lerp(386, 396, fallEase);
+                        brown.facing = fp > 0.45 ? -1 : 1;
                         brown.mood = 'giggle';
                         brown.walkAmp = 0;
-                        cake.x = brown.x - 40;
+                        cake.x = brown.x + 40; // Cleanly tucked on right side of Brown Bear
                         cake.y = GROUND_Y - 46;
                         cake.scaleX = 0.90; cake.scaleY = 0.90;
-                        cake.rot = -0.06;
+                        cake.rot = 0.08;
 
-                        // White Bear trips forward & lands flat/tumbled on the ground with THUD!
-                        white.facing = -1;
-                        white.x = lerp(366, 362, fallEase);
-                        white.y = GROUND_Y - Math.sin(fp * Math.PI) * 26 + fallEase * 8;
-                        white.bodyTilt = lerp(0.15, 1.36, fallEase); // Pitches forward onto his face/belly!
-                        white.scaleX = fp > 0.75 ? 1.12 : 1;
-                        white.scaleY = fp > 0.75 ? 0.88 : 1;
+                        // Blinded White Bear pitches FORWARD right onto the ground!
+                        white.facing = 1;
+                        white.x = lerp(174, 168, fallEase);
+                        white.y = GROUND_Y - Math.sin(fp * Math.PI) * 28 + fallEase * 8;
+                        white.bodyTilt = lerp(0.15, 1.36, fallEase); // Pitches forward RIGHT!
+                        white.scaleX = fp > 0.72 ? 1.12 : 1;
+                        white.scaleY = fp > 0.72 ? 0.88 : 1;
                         white.creamSplat = 1;
                         white.mood = 'shocked';
                         white.leftArm = -2.1;
@@ -3609,61 +3852,58 @@
                         if (fp > 0.72 && !sfxFlags.thudBurst) {
                             sfxFlags.thudBurst = true;
                             shakeAmp = 6.5;
-                            spawnDust(white.x - 85, GROUND_Y + 2, -1);
-                            spawnDust(white.x - 40, GROUND_Y + 4, 1);
-                            spawnDust(white.x - 62, GROUND_Y + 2, 0);
+                            spawnDust(white.x + 82, GROUND_Y + 2, 1);
+                            spawnDust(white.x + 42, GROUND_Y + 4, -1);
                         }
-                        if (fp > 0.75) {
-                            dizzyInfo = { x: white.x - 94, y: GROUND_Y - 82, alpha: clamp01((fp - 0.75) / 0.25) };
+                        if (fp > 0.74) {
+                            dizzyInfo = { x: white.x + 94, y: GROUND_Y - 82, alpha: clamp01((fp - 0.74) / 0.26) };
                         }
-                    } else if (pt < 2.25) {
-                        // 7c. Brown Bear STOPS, POINTS & LAUGHS HYSTERICALLY at fallen White Bear! 😂
+                    } else if (pt < 5.25) {
+                        // 7d. Brown Bear STOPS on the right, POINTS & LAUGHS HYSTERICALLY at fallen White Bear! (1.6s!)
                         if (!sfxFlags.laugh1) { sfxFlags.laugh1 = true; SceneSFX.giggle(); }
-                        if (!sfxFlags.laugh2 && pt > 1.78) { sfxFlags.laugh2 = true; SceneSFX.giggle(); }
+                        if (!sfxFlags.laugh2 && pt > 4.45) { sfxFlags.laugh2 = true; SceneSFX.giggle(); }
 
-                        brown.x = 122;
-                        brown.facing = 1;
+                        brown.x = 396;
+                        brown.facing = -1; // Faces LEFT toward fallen White Bear!
                         brown.mood = 'giggle';
-                        brown.scaleX = 1 + Math.sin(time * 22) * 0.06;
-                        brown.scaleY = 1 - Math.sin(time * 22) * 0.06;
-                        brown.bodyTilt = Math.sin(time * 18) * 0.08;
-                        brown.rightArm = -1.45 + Math.sin(time * 20) * 0.18; // Pointing & laughing right at fallen White Bear!
-                        cake.x = brown.x - 40; // Clean spacing on left while right paw points & laughs!
-                        cake.y = GROUND_Y - 48 + Math.sin(time * 22) * 3;
+                        brown.scaleX = 1 + Math.sin(time * 18) * 0.06;
+                        brown.scaleY = 1 - Math.sin(time * 18) * 0.06;
+                        brown.bodyTilt = Math.sin(time * 14) * 0.07;
+                        brown.rightArm = -1.45 + Math.sin(time * 16) * 0.16; // Points left right at fallen White Bear!
+                        cake.x = brown.x + 40; // Tucked right at x=436 cleanly inside frame!
+                        cake.y = GROUND_Y - 48 + Math.sin(time * 18) * 3;
                         cake.scaleX = 0.90; cake.scaleY = 0.90;
-                        cake.rot = -0.1;
-                        laughInfo = { x: brown.x + 28, y: GROUND_Y - 180, alpha: 1 };
+                        cake.rot = 0.1;
+                        laughInfo = { x: brown.x - 36, y: GROUND_Y - 222, alpha: 1 };
 
-                        // White Bear stays tumbled on the ground wiggling feet with dizzy stars right above his head!
-                        white.facing = -1;
-                        white.x = 362;
+                        white.facing = 1;
+                        white.x = 168;
                         white.y = GROUND_Y + 8;
-                        white.bodyTilt = 1.36 + Math.sin(time * 14) * 0.05;
+                        white.bodyTilt = 1.36 + Math.sin(time * 12) * 0.05;
                         white.creamSplat = 1;
                         white.mood = 'shocked';
                         white.walkAmp = 0.65;
-                        white.walkPhase = time * 16; // Little kicking feet in the air!
-                        dizzyInfo = { x: white.x - 94, y: GROUND_Y - 82, alpha: 1 };
-                    } else if (pt < 3.45) {
-                        // 7d. White Bear GETS UP FURIOUS & WIPES ALL THE CREAM OFF HIS FACE! 😤
-                        const wp = clamp01((pt - 2.25) / 1.15);
-                        const standP = clamp01((pt - 2.25) / 0.35);
+                        white.walkPhase = time * 14;
+                        dizzyInfo = { x: white.x + 94, y: GROUND_Y - 82, alpha: 1 };
+                    } else if (pt < 7.35) {
+                        // 7e. White Bear GETS UP FURIOUS & WIPES ALL CREAM OFF HIS FACE! (2.1s — super clear!)
+                        const wp = clamp01((pt - 5.25) / 2.05);
+                        const standP = clamp01((pt - 5.25) / 0.55);
 
-                        // Brown Bear keeps giggling until White Bear's furious eyes appear!
-                        brown.x = 122;
-                        brown.facing = 1;
-                        cake.x = brown.x - 40;
+                        brown.x = 396;
+                        brown.facing = -1;
+                        cake.x = brown.x + 40;
                         cake.y = GROUND_Y - 48;
                         cake.scaleX = 0.90; cake.scaleY = 0.90;
-                        cake.rot = -0.1;
+                        cake.rot = 0.1;
 
                         if (wp < 0.78) {
                             brown.mood = 'giggle';
-                            brown.bodyTilt = Math.sin(time * 18) * 0.07;
-                            brown.rightArm = -1.45 + Math.sin(time * 20) * 0.16;
-                            laughInfo = { x: brown.x + 28, y: GROUND_Y - 180, alpha: clamp01((0.78 - wp) / 0.2) };
+                            brown.bodyTilt = Math.sin(time * 14) * 0.06;
+                            brown.rightArm = -1.45 + Math.sin(time * 16) * 0.15;
+                            laughInfo = { x: brown.x - 36, y: GROUND_Y - 222, alpha: clamp01((0.78 - wp) / 0.2) };
                         } else {
-                            // BUSTED! White Bear wiped his eyes clean & glares -> Brown Bear PANICS!
+                            // BUSTED! Brown Bear sees White Bear's furious clean eyes -> PANIC JUMP + SWEAT DROP!
                             if (!sfxFlags.panic) { sfxFlags.panic = true; SceneSFX.panicEek(); }
                             const jumpP = clamp01((wp - 0.78) / 0.22);
                             brown.y = GROUND_Y - Math.sin(jumpP * Math.PI) * 28;
@@ -3671,124 +3911,287 @@
                             brown.showSweat = true;
                             brown.leftArm = -1.8;
                             brown.rightArm = 1.8;
-                            cake.x = brown.x + 12;
+                            cake.x = brown.x - 10;
                             cake.y = brown.y - 54;
                         }
 
-                        // White Bear stands up angrily then vigorously wipes cream off his face (3 swipes)!
-                        white.facing = -1;
-                        white.x = lerp(362, 356, easeOut(standP));
+                        white.facing = 1;
+                        white.x = lerp(168, 174, easeOut(standP));
                         white.y = lerp(GROUND_Y + 8, GROUND_Y, easeOut(standP));
                         white.bodyTilt = lerp(1.36, 0, easeOut(standP));
                         white.mood = 'angry';
                         white.showAnger = true;
 
                         if (standP >= 1) {
-                            const wipeProgress = clamp01((pt - 2.60) / 0.78);
+                            const wipeProgress = clamp01((pt - 5.80) / 1.35);
                             white.wipingFace = wipeProgress > 0 && wipeProgress < 0.98 ? wipeProgress : 0;
                             white.creamSplat = Math.max(0, 1 - wipeProgress * 1.15);
-                            white.scaleX = 1 + Math.sin(time * 28) * 0.04;
-                            white.scaleY = 1 - Math.sin(time * 28) * 0.04;
+                            white.scaleX = 1 + Math.sin(time * 24) * 0.04;
+                            white.scaleY = 1 - Math.sin(time * 24) * 0.04;
 
-                            // 3 snappy cartoon wipe swipes flinging frosting bits off his face!
                             if (wipeProgress > 0.12 && !sfxFlags.wipe1) {
                                 sfxFlags.wipe1 = true; SceneSFX.wipeFace(440);
-                                spawnCreamBurst(white.x - 18, GROUND_Y - 98);
+                                spawnCreamBurst(white.x + 22, GROUND_Y - 98);
                             }
                             if (wipeProgress > 0.44 && !sfxFlags.wipe2) {
                                 sfxFlags.wipe2 = true; SceneSFX.wipeFace(540);
-                                spawnCreamBurst(white.x - 24, GROUND_Y - 94);
+                                spawnCreamBurst(white.x + 28, GROUND_Y - 94);
                             }
                             if (wipeProgress > 0.74 && !sfxFlags.wipe3) {
                                 sfxFlags.wipe3 = true; SceneSFX.wipeFace(660); SceneSFX.steamAngry();
                             }
-                            if (Math.random() < 0.26) spawnSmoke(white.x, GROUND_Y - 154);
+                            if (Math.random() < 0.25) spawnSmoke(white.x, GROUND_Y - 154);
                         }
                     } else {
-                        // Brief 0.25s lock-on glare before turbo sprint!
-                        brown.x = 122;
-                        brown.facing = 1;
+                        // Brief 0.45s lock-on furious glare before the catch chase!
+                        brown.x = 396;
+                        brown.facing = -1;
                         brown.mood = 'shocked';
                         brown.showSweat = true;
-                        cake.x = brown.x + 12;
+                        cake.x = brown.x - 10;
                         cake.y = GROUND_Y - 54;
 
-                        white.x = 356;
-                        white.facing = -1;
+                        white.x = 174;
+                        white.facing = 1;
                         white.creamSplat = 0;
                         white.mood = 'angry';
                         white.showAnger = true;
                         white.bodyTilt = 0.22;
-                        white.scaleX = 1.08;
-                        white.scaleY = 0.92;
+                        white.scaleX = 1.07;
+                        white.scaleY = 0.93;
                     }
 
-                    if (pt >= 3.70) transitionPhase('CHASE', now);
+                    if (pt >= 7.75) transitionPhase('CATCH_AND_LIFT', now);
                 }
 
-                // ===== ACT 8: TURBO COMEDY CHASE 😂 — Clean-faced FURIOUS White Bear chases panicked Brown Bear! (2.8s) =====
-                else if (phase === 'CHASE') {
+                // ===== ACT 8: CHASE, CATCH & LIFT BROWN BEAR HIGH UP IN THE AIR! 😂 (4.35s) =====
+                else if (phase === 'CATCH_AND_LIFT') {
                     brown.visible = true;
-                    brown.holdingCake = true;
-                    brown.mood = 'shocked';
-                    brown.showSweat = true;
-                    brown.walkAmp = 1.35;
-                    brown.walkPhase = pt * 26;
-                    brown.bodyTilt = 0.20;
-
-                    white.holdingCake = false;
-                    white.creamSplat = 0; // Freshly wiped clean face!
-                    white.mood = 'angry';
-                    white.showAnger = true;
-                    white.walkAmp = 1.4;
-                    white.walkPhase = pt * 28 + 1.2;
-                    white.bodyTilt = 0.26;
-                    white.leftArm = -1.75 + Math.sin(pt * 28) * 0.7;
-                    white.rightArm = -1.45 - Math.sin(pt * 28) * 0.7;
-
                     cake.flameOn = false;
                     cake.smashed = true;
 
-                    const runTick = Math.floor(pt * 10.5);
-                    if (runTick !== lastRunTick && pt < 2.65) {
-                        lastRunTick = runTick;
-                        SceneSFX.step(runTick % 2 === 0 ? 350 : 440);
-                    }
-                    if (!sfxFlags.chaseGiggle && pt > 1.35) { sfxFlags.chaseGiggle = true; SceneSFX.panicEek(); }
-
-                    if (pt < 1.25) {
-                        // Pass 1: Panicked Brown Bear bolts LEFT -> off-screen with furious clean-faced White Bear right behind!
-                        const p = clamp01(pt / 1.25);
-                        speedDir = -1;
-                        brown.facing = -1;
-                        white.facing = -1;
-                        brown.x = lerp(122, -140, easeInOut(p));
-                        white.x = lerp(356, -50, clamp01((pt - 0.08) / 1.18));
-                        cake.x = brown.x - 46;
-                        cake.y = GROUND_Y - 52 + Math.sin(pt * 26) * 5;
-                        cake.rot = -0.16;
-                        if (Math.random() < 0.5) {
-                            spawnDust(brown.x + 28, GROUND_Y - 4, -1);
-                            spawnDust(white.x + 28, GROUND_Y - 4, -1);
-                        }
-                    } else {
-                        // Pass 2: Full-stage Benny-Hill turbo zoom LEFT -> RIGHT!
-                        const p = clamp01((pt - 1.25) / 1.70);
+                    if (pt < 1.35) {
+                        // 8a. Panicked Brown Bear runs off RIGHT with clean-faced angry White Bear hot on his heels!
+                        const p = clamp01(pt / 1.35);
                         speedDir = 1;
                         brown.facing = 1;
+                        brown.holdingCake = true;
+                        brown.mood = 'shocked';
+                        brown.showSweat = true;
+                        brown.walkAmp = 1.25;
+                        brown.walkPhase = pt * 22;
+                        brown.bodyTilt = 0.18;
+                        brown.x = lerp(396, 635, easeInOut(p));
+                        cake.x = brown.x + 44;
+                        cake.y = GROUND_Y - 52 + Math.sin(pt * 22) * 4;
+                        cake.rot = 0.14;
+
                         white.facing = 1;
-                        brown.x = lerp(-115, 650, p);
-                        white.x = lerp(-245, 590, p);
-                        cake.x = brown.x + 46;
-                        cake.y = GROUND_Y - 52 + Math.sin(pt * 26) * 5;
-                        cake.rot = 0.16;
-                        if (Math.random() < 0.52) {
-                            spawnDust(brown.x - 28, GROUND_Y - 4, 1);
-                            spawnDust(white.x - 28, GROUND_Y - 4, 1);
+                        white.holdingCake = false;
+                        white.creamSplat = 0;
+                        white.mood = 'angry';
+                        white.showAnger = true;
+                        white.walkAmp = 1.3;
+                        white.walkPhase = pt * 24 + 1.2;
+                        white.bodyTilt = 0.24;
+                        white.leftArm = -1.75 + Math.sin(pt * 22) * 0.65;
+                        white.rightArm = -1.45 - Math.sin(pt * 22) * 0.65;
+                        white.x = lerp(174, 540, clamp01((pt - 0.06) / 1.28));
+
+                        const runTick = Math.floor(pt * 8.5);
+                        if (runTick !== lastRunTick) {
+                            lastRunTick = runTick;
+                            SceneSFX.step(runTick % 2 === 0 ? 340 : 420);
+                            if (white.x < LW) spawnDust(white.x - 28, GROUND_Y - 4, 1);
                         }
+                    } else if (pt < 2.65) {
+                        // 8b. Both zoom back RIGHT -> CENTER where White Bear CATCHES UP to Brown Bear!
+                        const p = clamp01((pt - 1.35) / 1.30);
+                        speedDir = p < 0.85 ? -1 : 0;
+                        brown.facing = -1;
+                        brown.holdingCake = p < 0.82;
+                        brown.mood = 'shocked';
+                        brown.showSweat = true;
+                        brown.walkAmp = p < 0.9 ? 1.25 : 0;
+                        brown.walkPhase = pt * 22;
+                        brown.bodyTilt = 0.16 * (1 - p * 0.5);
+                        brown.x = lerp(615, 224, easeOut(p));
+
+                        white.facing = -1;
+                        white.holdingCake = false;
+                        white.creamSplat = 0;
+                        white.mood = 'angry';
+                        white.showAnger = true;
+                        white.walkAmp = p < 0.9 ? 1.3 : 0;
+                        white.walkPhase = pt * 24;
+                        white.bodyTilt = 0.24 * (1 - p * 0.4);
+                        white.leftArm = -1.85;
+                        white.rightArm = -1.85;
+                        white.x = lerp(740, 294, easeOut(p));
+
+                        // Cake drops safely onto the floor to the left right as Brown Bear gets caught!
+                        if (p < 0.82) {
+                            cake.x = brown.x - 44;
+                            cake.y = GROUND_Y - 52 + Math.sin(pt * 22) * 4;
+                            cake.rot = -0.14;
+                        } else {
+                            const dp = clamp01((p - 0.82) / 0.18);
+                            cake.x = lerp(brown.x - 44, 118, dp);
+                            cake.y = lerp(GROUND_Y - 52, GROUND_Y - 22, easeOut(dp));
+                            cake.rot = lerp(-0.14, 0, dp);
+                        }
+
+                        const runTick = Math.floor(pt * 8.5);
+                        if (runTick !== lastRunTick && p < 0.85) {
+                            lastRunTick = runTick;
+                            SceneSFX.step(runTick % 2 === 0 ? 340 : 420);
+                            if (white.x < LW) spawnDust(white.x + 28, GROUND_Y - 4, -1);
+                        }
+                    } else {
+                        // 8c. CAUGHT & LIFTED HIGH IN THE AIR! White Bear grabs Brown Bear and lifts him up! 😂
+                        if (!sfxFlags.gotcha) {
+                            sfxFlags.gotcha = true;
+                            SceneSFX.gotchaLift();
+                            SceneSFX.panicEek();
+                        }
+                        const lp = clamp01((pt - 2.65) / 0.55);
+                        const liftE = easeBack(lp);
+                        const dangle = Math.sin(time * 16);
+
+                        // Cake rests safely on the floor on the left
+                        cake.x = 118;
+                        cake.y = GROUND_Y - 22;
+                        cake.rot = 0;
+
+                        // White Bear stands strong holding Brown Bear UP HIGH with both raised paws!
+                        white.facing = -1;
+                        white.x = 304;
+                        white.y = GROUND_Y;
+                        white.holdingCake = false;
+                        white.creamSplat = 0;
+                        white.mood = 'angry';
+                        white.showAnger = true;
+                        white.leftArm = -2.25;
+                        white.rightArm = -2.25;
+                        white.scaleX = 1 + Math.sin(time * 16) * 0.03;
+                        white.scaleY = 1 - Math.sin(time * 16) * 0.03;
+
+                        // Brown Bear lifted up in the air kicking his tiny feet helplessly!
+                        drawBrownOnTop = true;
+                        brown.facing = 1;
+                        brown.holdingCake = false;
+                        brown.x = lerp(224, 240, clamp01(lp)) + dangle * 3;
+                        brown.y = GROUND_Y - liftE * 68 + Math.sin(time * 14) * 3;
+                        brown.bodyTilt = dangle * 0.14;
+                        brown.mood = 'shocked';
+                        brown.showSweat = true;
+                        brown.walkAmp = 0.85;
+                        brown.walkPhase = time * 24; // Frantic dangling kicking feet!
+                        brown.leftArm = -1.9 + dangle * 0.35;
+                        brown.rightArm = 1.9 - dangle * 0.35;
                     }
 
-                    if (pt >= 3.00) {
+                    if (pt >= 4.25) transitionPhase('MAGIC_WISH_FINALE', now);
+                }
+
+                // ===== ACT 9: CHIC "كل سنه وانتي طيبه" WRITES ABOVE -> WHITE DROPS BROWN & LOOKS UP -> BOTH AMAZED! ✨ (6.4s) =====
+                else if (phase === 'MAGIC_WISH_FINALE') {
+                    brown.visible = true;
+                    brown.holdingCake = false;
+                    white.holdingCake = false;
+                    white.creamSplat = 0;
+                    cake.flameOn = false;
+                    cake.smashed = true;
+                    cake.x = 118;
+                    cake.y = GROUND_Y - 22;
+                    cake.rot = 0;
+
+                    // Chic handwritten calligraphy writes smoothly across the upper sky (0.0s -> 3.0s, glows softly through 6.4s)
+                    if (!sfxFlags.chime) {
+                        sfxFlags.chime = true;
+                        SceneSFX.magicTextChime();
+                    }
+                    wishRevealP = clamp01(pt / 3.0);
+
+                    if (pt < 1.05) {
+                        // 9a. Text starts writing above -> White Bear still holding Brown Bear, suddenly notices the glowing text!
+                        const notice = pt > 0.55;
+                        const dangle = Math.sin(time * 14);
+                        white.facing = -1;
+                        white.x = 304;
+                        white.mood = notice ? 'amazed' : 'angry';
+                        white.showAnger = !notice;
+                        white.headTilt = notice ? -0.22 : 0; // Tilts head UP toward the chic text in sudden wonder!
+                        white.leftArm = -2.25;
+                        white.rightArm = -2.25;
+
+                        drawBrownOnTop = true;
+                        brown.facing = 1;
+                        brown.x = 240 + dangle * 2;
+                        brown.y = GROUND_Y - 68;
+                        brown.bodyTilt = dangle * 0.1;
+                        brown.mood = 'shocked';
+                        brown.showSweat = true;
+                        brown.walkAmp = 0.7;
+                        brown.walkPhase = time * 20;
+                        brown.leftArm = -1.9;
+                        brown.rightArm = 1.9;
+                    } else if (pt < 2.25) {
+                        // 9b. White Bear completely mesmerized, LETS GO of Brown Bear & stares up in wonder! Brown drops softly onto the ground!
+                        const dropP = clamp01((pt - 1.05) / 0.52);
+                        const bounce = dropP >= 1 ? Math.sin(Math.min(1, (pt - 1.57) / 0.35) * Math.PI) * 10 : 0;
+                        if (dropP >= 0.92 && !sfxFlags.plop) {
+                            sfxFlags.plop = true;
+                            SceneSFX.softPlop();
+                            spawnDust(220, GROUND_Y + 2, -1);
+                            spawnDust(246, GROUND_Y + 2, 1);
+                        }
+
+                        // White Bear drops his arms & stares straight up with starry amazed eyes!
+                        const armDrop = easeOut(clamp01((pt - 1.05) / 0.35));
+                        white.facing = -1;
+                        white.x = lerp(304, 326, armDrop);
+                        white.mood = 'amazed';
+                        white.headTilt = -0.24;
+                        white.leftArm = lerp(-2.25, 0.3, armDrop);
+                        white.rightArm = lerp(-2.25, -0.3, armDrop);
+
+                        // Brown Bear falls gently onto his bottom, bounces, sits puzzled for a beat!
+                        brown.facing = 1;
+                        brown.x = lerp(240, 224, easeOut(dropP));
+                        brown.y = lerp(GROUND_Y - 68, GROUND_Y, dropP * dropP) - bounce;
+                        brown.scaleX = dropP > 0.85 && pt < 1.75 ? 1.14 : 1;
+                        brown.scaleY = dropP > 0.85 && pt < 1.75 ? 0.86 : 1;
+                        brown.bodyTilt = dropP < 1 ? lerp(0.1, -0.18, dropP) : lerp(-0.18, 0, clamp01((pt - 1.57) / 0.5));
+                        brown.mood = 'shocked';
+                        brown.showSweat = pt < 1.95;
+                    } else {
+                        // 9c. Brown Bear gets up, looks UP at "كل سنه وانتي طيبه" too -> BOTH bears stand side by side AMAZED! ✨
+                        const lookP = easeOut(clamp01((pt - 2.25) / 0.65));
+                        if (!sfxFlags.aweSparkle && pt > 2.65) {
+                            sfxFlags.aweSparkle = true;
+                            spawnSparkles(LW / 2, 72, 14);
+                        }
+
+                        // Cake moves cleanly to bottom center/left & both bears gaze up in matching starry wonder!
+                        white.facing = -1;
+                        white.x = 332;
+                        white.y = GROUND_Y;
+                        white.mood = 'amazed';
+                        white.headTilt = -0.22 + Math.sin(time * 2.2) * 0.03;
+                        white.leftArm = -0.55; // Cute excited paws slightly raised in awe!
+                        white.rightArm = -0.55;
+
+                        brown.facing = 1;
+                        brown.x = 224;
+                        brown.y = GROUND_Y - Math.sin(lookP * Math.PI) * 8;
+                        brown.mood = lookP > 0.35 ? 'amazed' : 'shocked';
+                        brown.headTilt = lerp(0, -0.22, lookP) + Math.sin(time * 2.2 + 0.8) * 0.03;
+                        brown.leftArm = lerp(0.3, -0.55, lookP);
+                        brown.rightArm = lerp(-0.3, -0.55, lookP);
+                    }
+
+                    if (pt >= 6.40) {
                         phase = 'DONE';
                         finishToPage3();
                     }
@@ -3804,12 +4207,12 @@
                     drawSpeedLines(speedDir, time);
                 }
 
-                // Draw depth-ordered scene: bears, cake, loose candle, wind, comic burst, dizzy stars, laugh bubble & FX!
-                if (brown.visible && phase !== 'PRANK') {
+                // Draw depth-ordered scene: bears, cake, loose candle, wind, comic burst, dizzy stars, laugh bubble, chic wish & FX!
+                if (brown.visible && !drawBrownOnTop) {
                     drawBear(brown);
                 }
                 drawBear(white);
-                if (brown.visible && phase === 'PRANK') {
+                if (brown.visible && drawBrownOnTop) {
                     drawBear(brown);
                 }
                 if (cake.visible) {
@@ -3835,6 +4238,9 @@
                 if (laughInfo) {
                     drawLaughBubble(laughInfo.x, laughInfo.y, time, laughInfo.alpha);
                 }
+                if (wishRevealP > 0) {
+                    drawChicWishReveal(wishRevealP, time);
+                }
 
                 drawFX(dt);
                 ctx.restore();
@@ -3843,7 +4249,7 @@
             }
 
             function triggerBlowNow() {
-                if (phase === 'BLOWING' || phase === 'PRANK' || phase === 'CHASE' || phase === 'DONE') return;
+                if (phase === 'BLOWING' || phase === 'PRANK' || phase === 'BLIND_CHASE_AND_FALL' || phase === 'CATCH_AND_LIFT' || phase === 'MAGIC_WISH_FINALE' || phase === 'DONE') return;
                 if (phase === 'READY_TO_BLOW') {
                     transitionPhase('BLOWING', performance.now());
                 } else {

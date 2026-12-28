@@ -836,7 +836,7 @@
         /* ==================== RESPONSIVE TABLET & DESKTOP (PC) LAYOUT ==================== */
         @media (min-width: 768px) {
             .lights {
-                height: 192px;
+                height: 202px;
             }
 
             #p1.page {
@@ -1065,13 +1065,13 @@
                 const vw = Math.max(320, window.innerWidth || 390);
                 const isWide = vw >= 768;
                 const dScale = isWide ? Math.min(1.28, Math.max(0.92, vw / 1120)) : 0.60;
-                const svgH = isWide ? 192 : 120;
+                const svgH = isWide ? 202 : 122;
 
                 // True full-screen edge-to-edge span on BOTH Desktop PC & Mobile!
                 const bOffset = isWide ? Math.round(70 * dScale) : 34;
                 const leftKnotX = bOffset;
                 const rightKnotX = vw - bOffset;
-                const knotY = isWide ? Math.round(54 * dScale) : 38;
+                const knotY = isWide ? Math.round(52 * dScale) : 38;
                 const bScale = isWide ? (1.02 * dScale) : 0.60;
 
                 const defs = `
@@ -1117,7 +1117,7 @@
 
                     let cardsSvg = '';
                     const n = word.length;
-                    const padT = n <= 5 ? (isWide ? 0.16 : 0.15) : (isWide ? 0.085 : 0.10);
+                    const padT = n <= 5 ? (isWide ? 0.18 : 0.19) : (isWide ? 0.105 : 0.13);
                     for (let i = 0; i < n; i++) {
                         const t = padT + (i / (n - 1)) * (1 - 2 * padT);
                         const mt = 1 - t;
@@ -1179,26 +1179,26 @@
                     return `<g transform="translate(${kx.toFixed(1)},${ky.toFixed(1)}) scale(${sc.toFixed(3)})"><g class="balloon-cluster" style="--bob-delay:${bobDelay}s">${items}</g></g>`;
                 }
 
-                // Upper row: HAPPY (5 large swallowtail cards) + Lower row: BIRTHDAY (8 large swallowtail cards) across FULL screen width!
+                // BOTH HAPPY & BIRTHDAY cords tie directly into the left & right balloon bouquets behind the balloons!
                 const happyRow = buildSwallowtailRow(
                     'HAPPY',
-                    leftKnotX + (isWide ? Math.round(32 * dScale) : 15),
-                    rightKnotX - (isWide ? Math.round(32 * dScale) : 15),
-                    isWide ? 14 : 12,
-                    isWide ? 36 : 24,
+                    leftKnotX,
+                    rightKnotX,
+                    isWide ? (knotY - Math.round(28 * dScale)) : (knotY - 18),
+                    isWide ? 42 : 25,
                     isWide ? Math.round(52 * dScale) : 28,
-                    isWide ? Math.round(56 * dScale) : 33,
+                    isWide ? Math.round(54 * dScale) : 32,
                     isWide ? Math.round(28 * dScale) : 15.5,
                     0
                 );
                 const birthdayRow = buildSwallowtailRow(
                     'BIRTHDAY',
-                    leftKnotX + (isWide ? Math.round(32 * dScale) : 16),
-                    rightKnotX - (isWide ? Math.round(32 * dScale) : 16),
-                    isWide ? 68 : 52,
-                    isWide ? 116 : 74,
+                    leftKnotX,
+                    rightKnotX,
+                    knotY + (isWide ? 4 : 3),
+                    isWide ? 124 : 74,
                     isWide ? Math.round(46 * dScale) : 24,
-                    isWide ? Math.round(50 * dScale) : 30,
+                    isWide ? Math.round(48 * dScale) : 29,
                     isWide ? Math.round(24 * dScale) : 13.5,
                     5
                 );

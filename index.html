@@ -176,25 +176,114 @@
         }
 
         .gift-card {
-            padding: 28px 22px 30px;
+            position: relative;
+            padding: 30px 24px 28px;
             overflow: visible;
+            background:
+                radial-gradient(circle at 50% 48%, rgba(255, 252, 246, 0.92) 0%, rgba(255, 248, 240, 0.66) 52%, rgba(246, 236, 224, 0.56) 100%);
+            border: 1.5px solid rgba(110, 10, 22, 0.24);
+            box-shadow:
+                0 24px 52px rgba(62, 11, 20, 0.14),
+                inset 0 1px 0 rgba(255, 255, 255, 0.85),
+                inset 0 0 28px rgba(184, 137, 74, 0.08);
+        }
+
+        /* Embossed double inner stationery border */
+        .gift-card::before {
+            content: '';
+            position: absolute;
+            inset: 11px;
+            border-radius: 26px;
+            border: 1px solid rgba(110, 10, 22, 0.20);
+            box-shadow:
+                inset 0 0 0 3px rgba(255, 252, 247, 0.52),
+                inset 0 0 0 4px rgba(184, 137, 74, 0.26);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Ornate vintage filigree corner flourishes */
+        .card-corner {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.88;
+        }
+
+        .card-corner.tl { top: 15px; left: 15px; }
+        .card-corner.tr { top: 15px; right: 15px; transform: scaleX(-1); }
+        .card-corner.bl { bottom: 15px; left: 15px; transform: scaleY(-1); }
+        .card-corner.br { bottom: 15px; right: 15px; transform: scale(-1); }
+
+        .gift-age-pill {
+            position: relative;
+            z-index: 3;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            margin: 2px auto 6px;
+            padding: 7px 22px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #8c1322 0%, #580710 100%);
+            border: 1px solid rgba(236, 198, 128, 0.58);
+            color: #fffaf3;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            box-shadow:
+                0 8px 20px rgba(71, 6, 9, 0.24),
+                inset 0 1px 0 rgba(255, 240, 220, 0.28);
+        }
+
+        .gift-age-pill .pill-star {
+            color: #f2cf86;
+            font-size: 0.78rem;
+            line-height: 1;
         }
 
         .gift-title {
-            font-family: 'Amiri', serif;
-            font-size: 2.05rem;
-            margin: 4px 0 0;
-            color: var(--ink-black);
-            letter-spacing: 0.01em;
+            position: relative;
+            z-index: 3;
+            font-family: 'Playfair Display', 'Amiri', serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 2.35rem;
+            margin: 2px 0 0;
+            color: #220408;
+            letter-spacing: 0.03em;
+            line-height: 1.18;
+            text-shadow: 0 2px 12px rgba(184, 137, 74, 0.18);
         }
 
         .burgundy-rule {
-            width: 58%;
-            height: 2px;
-            margin: 14px auto 0;
+            position: relative;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 64%;
+            margin: 12px auto 2px;
+            color: var(--burgundy-main);
+            font-size: 0.72rem;
+            line-height: 1;
+        }
+
+        .burgundy-rule::before,
+        .burgundy-rule::after {
+            content: '';
+            flex: 1;
+            height: 1.5px;
             border-radius: 999px;
-            background: linear-gradient(90deg, transparent, var(--burgundy-main) 18%, var(--burgundy-deep) 50%, var(--burgundy-main) 82%, transparent);
-            opacity: 0.85;
+            background: linear-gradient(90deg, transparent, rgba(184, 137, 74, 0.55) 30%, var(--burgundy-main) 100%);
+        }
+
+        .burgundy-rule::after {
+            background: linear-gradient(270deg, transparent, rgba(184, 137, 74, 0.55) 30%, var(--burgundy-main) 100%);
         }
 
         .age-badge {
@@ -213,9 +302,10 @@
 
         .gift-stage {
             position: relative;
-            width: min(306px, 86vw);
-            height: 294px;
-            margin: 0 auto 2px;
+            z-index: 3;
+            width: min(272px, 80vw);
+            height: 258px;
+            margin: 0 auto;
             padding: 0;
             border: 0;
             background: transparent;
@@ -233,8 +323,8 @@
 
         .clay-gift-rig {
             position: relative;
-            width: 286px;
-            height: 286px;
+            width: 254px;
+            height: 254px;
             transform-style: preserve-3d;
             will-change: transform;
             overflow: visible;
@@ -849,28 +939,49 @@
             }
 
             .gift-card {
-                padding: 38px 36px 40px;
+                padding: 36px 38px 34px;
                 border-radius: 42px;
             }
 
+            .gift-card::before {
+                inset: 14px;
+                border-radius: 30px;
+            }
+
+            .card-corner {
+                width: 54px;
+                height: 54px;
+            }
+
+            .card-corner.tl { top: 20px; left: 20px; }
+            .card-corner.tr { top: 20px; right: 20px; }
+            .card-corner.bl { bottom: 20px; left: 20px; }
+            .card-corner.br { bottom: 20px; right: 20px; }
+
+            .gift-age-pill {
+                font-size: 1.08rem;
+                padding: 8px 28px;
+                margin-bottom: 8px;
+            }
+
             .gift-stage {
-                width: 340px;
-                height: 332px;
+                width: 304px;
+                height: 290px;
             }
 
             .clay-gift-rig {
-                width: 324px;
-                height: 324px;
+                width: 288px;
+                height: 288px;
             }
 
             .gift-title {
-                font-size: 2.6rem;
-                margin-top: 8px;
+                font-size: 2.95rem;
+                margin-top: 4px;
             }
 
             .burgundy-rule {
-                width: 48%;
-                margin-top: 16px;
+                width: 54%;
+                margin-top: 14px;
             }
 
             #p3.birthday-page {
@@ -972,6 +1083,45 @@
 
     <section id="p1" class="page active" style="justify-content: center;">
         <div class="card-glass gift-card">
+            <svg class="card-corner tl" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+                <path d="M6 52 C6 24 24 6 52 6" stroke="#8a1120" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M12 46 C12 26 26 12 46 12" stroke="#c29552" stroke-width="1.15" stroke-linecap="round"/>
+                <path d="M6 34 C12 30 16 24 14 16 C22 18 28 14 34 6" stroke="#7c0e1e" stroke-width="1.2" stroke-linecap="round" fill="rgba(184,137,74,0.12)"/>
+                <circle cx="14" cy="14" r="2.6" fill="#8a1120"/>
+                <circle cx="24" cy="9" r="1.4" fill="#c29552"/>
+                <circle cx="9" cy="24" r="1.4" fill="#c29552"/>
+            </svg>
+            <svg class="card-corner tr" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+                <path d="M6 52 C6 24 24 6 52 6" stroke="#8a1120" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M12 46 C12 26 26 12 46 12" stroke="#c29552" stroke-width="1.15" stroke-linecap="round"/>
+                <path d="M6 34 C12 30 16 24 14 16 C22 18 28 14 34 6" stroke="#7c0e1e" stroke-width="1.2" stroke-linecap="round" fill="rgba(184,137,74,0.12)"/>
+                <circle cx="14" cy="14" r="2.6" fill="#8a1120"/>
+                <circle cx="24" cy="9" r="1.4" fill="#c29552"/>
+                <circle cx="9" cy="24" r="1.4" fill="#c29552"/>
+            </svg>
+            <svg class="card-corner bl" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+                <path d="M6 52 C6 24 24 6 52 6" stroke="#8a1120" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M12 46 C12 26 26 12 46 12" stroke="#c29552" stroke-width="1.15" stroke-linecap="round"/>
+                <path d="M6 34 C12 30 16 24 14 16 C22 18 28 14 34 6" stroke="#7c0e1e" stroke-width="1.2" stroke-linecap="round" fill="rgba(184,137,74,0.12)"/>
+                <circle cx="14" cy="14" r="2.6" fill="#8a1120"/>
+                <circle cx="24" cy="9" r="1.4" fill="#c29552"/>
+                <circle cx="9" cy="24" r="1.4" fill="#c29552"/>
+            </svg>
+            <svg class="card-corner br" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+                <path d="M6 52 C6 24 24 6 52 6" stroke="#8a1120" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M12 46 C12 26 26 12 46 12" stroke="#c29552" stroke-width="1.15" stroke-linecap="round"/>
+                <path d="M6 34 C12 30 16 24 14 16 C22 18 28 14 34 6" stroke="#7c0e1e" stroke-width="1.2" stroke-linecap="round" fill="rgba(184,137,74,0.12)"/>
+                <circle cx="14" cy="14" r="2.6" fill="#8a1120"/>
+                <circle cx="24" cy="9" r="1.4" fill="#c29552"/>
+                <circle cx="9" cy="24" r="1.4" fill="#c29552"/>
+            </svg>
+
+            <div class="gift-age-pill">
+                <span class="pill-star" aria-hidden="true">✦</span>
+                <span>أحلى 15 سنة</span>
+                <span class="pill-star" aria-hidden="true">✦</span>
+            </div>
+
             <button class="gift-stage" id="giftStageBtn" type="button" onclick="openGiftBox(this)" aria-label="افتحي الهدية">
                 <div class="clay-gift-rig" id="clayGiftRig">
                     <div class="clay-shadow" id="clayShadow" aria-hidden="true"></div>
@@ -987,8 +1137,8 @@
                     <canvas class="clay-fx-canvas" id="giftFxCanvas" aria-hidden="true"></canvas>
                 </div>
             </button>
-            <h1 class="gift-title">Happy Birthday</h1>
-            <div class="burgundy-rule" aria-hidden="true"></div>
+            <h1 class="gift-title" dir="ltr">Basmala</h1>
+            <div class="burgundy-rule" aria-hidden="true"><span>✦</span></div>
         </div>
     </section>
 

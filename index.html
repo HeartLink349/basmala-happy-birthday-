@@ -86,12 +86,7 @@
             pointer-events: none;
             overflow: visible;
             contain: layout style;
-            transition: opacity 0.32s ease, transform 0.36s ease;
-        }
-
-        .lights.is-scrolled {
-            opacity: 0;
-            transform: translate3d(0, -18px, 0);
+            will-change: transform, opacity;
         }
 
         .bunting-svg {
@@ -616,8 +611,9 @@
 
         .birthday-shell {
             width: 100%;
+            max-width: 450px;
+            margin: 0 auto 30px;
             padding: 22px 18px 34px;
-            margin-bottom: 30px;
             border-radius: 34px;
             background:
                 radial-gradient(circle at 50% 0%, rgba(110, 10, 22, 0.06), transparent 46%),
@@ -871,21 +867,23 @@
         }
 
         .origami-stage-wrap {
-            --card-w: 204px;
-            --card-h: 174px;
+            --card-w: 214px;
+            --card-h: 176px;
             position: relative;
             width: min(100%, 340px);
-            height: calc(var(--card-h) * 2 + 54px);
+            height: calc(var(--card-h) * 2 + 28px);
             display: flex;
             align-items: flex-start;
             justify-content: center;
             perspective: 1150px;
             overflow: visible;
-            touch-action: none;
-            cursor: grab;
+            touch-action: pan-y;
         }
 
-        .origami-stage-wrap.is-dragging {
+        .origami-stage-wrap.is-dragging,
+        .origami-stage-wrap.is-dragging .origami-flap,
+        .origami-stage-wrap.is-dragging .origami-pull-tab,
+        .origami-stage-wrap.is-dragging .origami-close-grip {
             cursor: grabbing;
         }
 
@@ -894,7 +892,7 @@
             position: relative;
             width: var(--card-w);
             height: calc(var(--card-h) * 2);
-            margin-top: 12px;
+            margin-top: 8px;
             transform-style: preserve-3d;
             will-change: transform;
         }
@@ -904,26 +902,26 @@
             position: absolute;
             left: 50%;
             top: var(--card-h);
-            width: calc(var(--card-w) + 12px);
+            width: calc(var(--card-w) + 14px);
             height: var(--card-h);
             transform: translateX(-50%) translateZ(-8px);
-            border-radius: 6px;
-            background: rgba(62, 16, 22, 0.18);
-            filter: blur(14px);
+            border-radius: 10px;
+            background: rgba(68, 22, 32, 0.17);
+            filter: blur(15px);
             pointer-events: none;
             will-change: transform, opacity, height;
         }
 
-        /* Shared textured cotton watercolor paper look + outer handmade mat border */
+        /* Shared textured cotton watercolor paper look + outer handmade blush cardstock border */
         .paper-sheet {
             position: relative;
             width: 100%;
             height: 100%;
             background:
-                radial-gradient(circle at 30% 25%, rgba(255, 254, 250, 0.96), rgba(246, 240, 232, 0.96) 65%, rgba(238, 229, 218, 0.96) 100%);
-            border: 8px solid #d9a7b0;
+                radial-gradient(circle at 30% 25%, rgba(255, 254, 250, 0.97), rgba(248, 242, 234, 0.97) 65%, rgba(240, 232, 222, 0.97) 100%);
+            border: 7px solid #e2b3bf;
             box-shadow:
-                inset 0 0 0 1px rgba(110, 10, 22, 0.08),
+                inset 0 0 0 1px rgba(138, 62, 78, 0.12),
                 inset 0 1px 12px rgba(130, 88, 72, 0.08);
             overflow: hidden;
         }
@@ -945,12 +943,14 @@
             width: var(--card-w);
             height: var(--card-h);
             transform-style: preserve-3d;
-            border-radius: 0 0 6px 6px;
+            border-radius: 0 0 8px 8px;
+            touch-action: none;
+            cursor: grab;
         }
 
         .origami-base-half .paper-sheet {
             border-top-width: 0;
-            border-radius: 0 0 6px 6px;
+            border-radius: 0 0 8px 8px;
         }
 
         /* Subtle paper fold crease line across the spine */
@@ -960,7 +960,7 @@
             left: 8px;
             right: 8px;
             height: 2px;
-            background: linear-gradient(90deg, transparent, rgba(84, 42, 48, 0.22) 15%, rgba(84, 42, 48, 0.28) 50%, rgba(84, 42, 48, 0.22) 85%, transparent);
+            background: linear-gradient(90deg, transparent, rgba(108, 54, 64, 0.22) 15%, rgba(108, 54, 64, 0.28) 50%, rgba(108, 54, 64, 0.22) 85%, transparent);
             z-index: 4;
             pointer-events: none;
         }
@@ -969,7 +969,7 @@
         .origami-fold-shadow {
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(58, 12, 20, 0.42) 0%, rgba(58, 12, 20, 0.14) 45%, transparent 100%);
+            background: linear-gradient(180deg, rgba(62, 18, 28, 0.36) 0%, rgba(62, 18, 28, 0.12) 45%, transparent 100%);
             opacity: 0;
             pointer-events: none;
             z-index: 3;
@@ -987,28 +987,33 @@
             transform-style: preserve-3d;
             z-index: 12;
             will-change: transform;
+            touch-action: none;
+            cursor: grab;
         }
 
-        /* Front closed cover of handmade card (visible when closed, p < 0.5) */
+        /* Boutique Handmade Folded Cotton-Paper Envelope Exterior (visible when closed, p < 0.5) */
         .origami-cover-front {
             position: absolute;
             inset: 0;
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
             transform: translateZ(2px);
-            border-radius: 5px 5px 6px 6px;
+            border-radius: 8px;
             background:
-                radial-gradient(circle at 50% 38%, #fffdf8 0%, #f6ece1 68%, #ecdcd0 100%);
-            border: 8px solid #8c1729;
+                radial-gradient(circle at 50% 24%, #fffefb 0%, #faf2e8 62%, #f1e4d6 100%);
+            border: 7px solid #e2b3bf;
             box-shadow:
-                0 10px 26px rgba(62, 11, 20, 0.22),
-                inset 0 0 0 1.5px rgba(212, 168, 98, 0.48),
-                inset 0 0 18px rgba(110, 10, 22, 0.06);
+                0 2px 0 #d39fae,
+                0 4px 0 #f7f0e8,
+                0 5px 0 #c997a6,
+                0 16px 32px rgba(68, 16, 28, 0.16),
+                inset 0 0 0 1px rgba(146, 74, 88, 0.16),
+                inset 0 1px 14px rgba(154, 108, 92, 0.08);
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            padding: 14px 12px 24px;
+            justify-content: flex-end;
+            padding: 0 12px 14px;
             overflow: visible;
         }
 
@@ -1016,71 +1021,90 @@
             content: '';
             position: absolute;
             inset: 0;
+            border-radius: 2px;
             pointer-events: none;
-            opacity: 0.42;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' seed='4'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.48  0 0 0 0 0.34  0 0 0 0 0.26  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+            opacity: 0.46;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='4'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.52  0 0 0 0 0.39  0 0 0 0 0.32  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
         }
 
-        .origami-cover-seal {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 32%, #a81c31, #6b0a17 68%, #47050c 100%);
-            border: 2px solid rgba(242, 208, 138, 0.62);
-            box-shadow: 0 6px 16px rgba(71, 6, 9, 0.28), inset 0 2px 5px rgba(255, 220, 226, 0.3);
-            display: grid;
-            place-items: center;
-            color: #fff6e6;
-            font-family: 'Playfair Display', serif;
-            font-weight: 700;
-            font-size: 1.25rem;
-            margin-bottom: 10px;
+        /* Crisp SVG folded envelope flap creases, botanical sprigs & scalloped burgundy wax seal */
+        .origami-envelope-art {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 1;
+            display: block;
+        }
+
+        .origami-cover-script {
             position: relative;
-            z-index: 2;
+            z-index: 3;
+            text-align: center;
+            pointer-events: none;
+            margin-bottom: 2px;
         }
 
-        .origami-cover-label {
-            font-family: 'Amiri', serif;
-            font-size: 1.15rem;
+        .origami-cover-name {
+            font-family: 'Playfair Display', 'Amiri', serif;
+            font-style: italic;
             font-weight: 700;
-            color: var(--burgundy-deep);
-            line-height: 1.3;
-            position: relative;
-            z-index: 2;
+            font-size: 1.08rem;
+            letter-spacing: 0.03em;
+            color: #5b0d1b;
+            line-height: 1.2;
         }
 
-        .origami-cover-sub {
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: var(--ink-muted);
+        .origami-cover-note {
             margin-top: 2px;
-            position: relative;
-            z-index: 2;
+            font-family: 'Amiri', serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #82575e;
+            line-height: 1.25;
         }
 
-        /* Realistic protruding handmade paper pull-tab attached to flap bottom edge! */
+        /* Organic die-cut curved blush craft-paper pull-tongue tucked cleanly at bottom lip */
         .origami-pull-tab {
             position: absolute;
             left: 50%;
-            bottom: -30px;
+            bottom: -31px;
             transform: translateX(-50%) translateZ(2.5px);
-            padding: 6px 18px 7px;
-            border-radius: 0 0 16px 16px;
-            background: linear-gradient(180deg, #fffaf2 0%, #f1e3d3 100%);
-            border: 1.5px solid rgba(110, 10, 22, 0.34);
-            border-top: 1px dashed rgba(110, 10, 22, 0.3);
-            box-shadow: 0 8px 18px rgba(62, 11, 20, 0.16);
-            color: var(--burgundy-deep);
+            padding: 5px 16px 6px;
+            border-radius: 0 0 18px 18px;
+            background: linear-gradient(180deg, #ecd0d8 0%, #e1b2bf 100%);
+            border: 1px solid rgba(138, 62, 78, 0.28);
+            border-top: 1px dashed rgba(110, 22, 40, 0.26);
+            box-shadow:
+                0 7px 15px rgba(68, 16, 28, 0.14),
+                inset 0 1px 0 rgba(255, 250, 252, 0.65);
+            color: #550a17;
             font-family: 'Cairo', sans-serif;
-            font-size: 0.78rem;
-            font-weight: 900;
+            font-size: 0.73rem;
+            font-weight: 800;
             display: inline-flex;
             align-items: center;
             gap: 5px;
             white-space: nowrap;
             cursor: grab;
+            touch-action: none;
             z-index: 20;
-            animation: tabNudge 2s ease-in-out infinite;
+            transition: box-shadow 0.2s ease, background 0.2s ease;
+            animation: tabNudge 2.2s ease-in-out infinite;
+        }
+
+        .origami-pull-tab .pull-chev {
+            display: inline-block;
+            font-size: 0.85rem;
+            line-height: 1;
+            transform: translateY(1px);
+        }
+
+        .origami-pull-tab.is-nudge-hint {
+            box-shadow: 0 0 0 4px rgba(168, 42, 68, 0.16), 0 8px 18px rgba(68, 16, 28, 0.2);
+            background: linear-gradient(180deg, #f3dae1 0%, #e6b8c4 100%);
         }
 
         .origami-stage-wrap.is-open .origami-pull-tab,
@@ -1090,7 +1114,7 @@
 
         @keyframes tabNudge {
             0%, 100% { transform: translateX(-50%) translateZ(2.5px) translateY(0); }
-            50%      { transform: translateX(-50%) translateZ(2.5px) translateY(-3px); }
+            50%      { transform: translateX(-50%) translateZ(2.5px) translateY(-2.5px); }
         }
 
         .origami-pull-tab-back {
@@ -1104,13 +1128,13 @@
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
             transform: rotateX(180deg) translateZ(-2px);
-            border-radius: 6px 6px 0 0;
+            border-radius: 8px 8px 0 0;
             overflow: visible;
         }
 
         .origami-inside-top .paper-sheet {
             border-bottom-width: 0;
-            border-radius: 6px 6px 0 0;
+            border-radius: 8px 8px 0 0;
         }
 
         /* 7 hand-painted watercolor hearts arching above Ice Bear's head (exact reference layout!) */
@@ -1248,23 +1272,26 @@
             overflow: visible;
         }
 
-        /* Top close grip visible ONLY when fully open so user can drag DOWN to close again */
+        /* Delicate matching blush craft-paper top lip visible ONLY when open so user can drag DOWN to close */
         .origami-close-grip {
             position: absolute;
             left: 50%;
-            top: -26px;
+            top: -25px;
             transform: translateX(-50%);
-            padding: 4px 14px;
-            border-radius: 12px 12px 0 0;
-            background: rgba(255, 250, 244, 0.92);
-            border: 1px solid rgba(110, 10, 22, 0.24);
+            padding: 4px 14px 3px;
+            border-radius: 14px 14px 0 0;
+            background: linear-gradient(180deg, #ecd0d8 0%, #e2b3bf 100%);
+            border: 1px solid rgba(138, 62, 78, 0.25);
             border-bottom: 0;
-            color: var(--burgundy-main);
-            font-size: 0.72rem;
+            box-shadow: inset 0 1px 0 rgba(255, 250, 252, 0.6);
+            color: #550a17;
+            font-size: 0.7rem;
             font-weight: 800;
             white-space: nowrap;
             opacity: 0;
             pointer-events: none;
+            touch-action: none;
+            cursor: grab;
             transition: opacity 0.25s ease;
             z-index: 22;
         }
@@ -1275,14 +1302,20 @@
         }
 
         .origami-hint {
-            margin: 8px 0 0;
-            font-size: 0.84rem;
-            font-weight: 800;
-            color: var(--burgundy-main);
+            margin: 6px 0 0;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #7c3846;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            opacity: 0.88;
+            gap: 5px;
+            opacity: 0.84;
+            transition: transform 0.22s ease, color 0.22s ease;
+        }
+
+        .origami-hint.is-nudge-hint {
+            color: var(--burgundy-deep);
+            transform: translateY(-2px) scale(1.03);
         }
 
         /* Synchronized Birthday Surprise Message below the handmade pop-up card */
@@ -1333,7 +1366,7 @@
 
         @media (max-width: 390px) {
             .origami-stage-wrap {
-                --card-w: 190px;
+                --card-w: 198px;
                 --card-h: 164px;
             }
             .accordion-garland {
@@ -1376,9 +1409,15 @@
         }
 
         #p3.birthday-page {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            max-width: 100%;
+            height: 100vh;
+            height: 100dvh;
             overflow-y: auto;
-            padding-top: 126px;
-            padding-bottom: 44px;
+            -webkit-overflow-scrolling: touch;
+            padding: 126px 14px 48px;
         }
 
         /* ==================== RESPONSIVE TABLET & DESKTOP (PC) LAYOUT ==================== */
@@ -1434,8 +1473,8 @@
             }
 
             .origami-stage-wrap {
-                --card-w: 228px;
-                --card-h: 192px;
+                --card-w: 244px;
+                --card-h: 196px;
                 width: 420px;
             }
 
@@ -1474,14 +1513,11 @@
             }
 
             #p3.birthday-page {
-                width: min(92vw, 860px);
-                max-width: 860px;
-                height: 100vh;
-                padding-top: 206px;
-                padding-bottom: 48px;
+                padding: 206px 24px 56px;
             }
 
             .birthday-shell {
+                max-width: 860px;
                 padding: 40px 38px 46px;
                 border-radius: 40px;
             }
@@ -1669,17 +1705,100 @@
                         <!-- Hinged Rotating Cover Flap (Closed front -> Rotates 180deg UP to become Top Inside Half!) -->
                         <div class="origami-flap" id="origamiFlap">
                             <div class="origami-cover-front">
-                                <div class="origami-cover-seal" dir="ltr">15</div>
-                                <div class="origami-cover-label">كارت مخصوص ليكي</div>
-                                <div class="origami-cover-sub">اسحبي الورقة لأعلى ✨</div>
+                                <!-- Boutique Handmade Folded Paper Envelope + Botanical Sprigs + Hand-Pressed Scalloped Burgundy Wax Seal -->
+                                <svg class="origami-envelope-art" viewBox="0 0 240 190" preserveAspectRatio="none" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="envTopFlap" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#fffefd"/>
+                                            <stop offset="72%" stop-color="#faf1e6"/>
+                                            <stop offset="100%" stop-color="#f2e3d4"/>
+                                        </linearGradient>
+                                        <linearGradient id="envFlapShadow" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="rgba(104,36,48,0.16)"/>
+                                            <stop offset="100%" stop-color="rgba(104,36,48,0)"/>
+                                        </linearGradient>
+                                        <radialGradient id="waxOuter" cx="34%" cy="28%" r="72%">
+                                            <stop offset="0%" stop-color="#b5223b"/>
+                                            <stop offset="48%" stop-color="#7c0e21"/>
+                                            <stop offset="86%" stop-color="#530613"/>
+                                            <stop offset="100%" stop-color="#3c030c"/>
+                                        </radialGradient>
+                                        <radialGradient id="waxInner" cx="38%" cy="32%" r="68%">
+                                            <stop offset="0%" stop-color="#9e1930"/>
+                                            <stop offset="68%" stop-color="#690a1a"/>
+                                            <stop offset="100%" stop-color="#470510"/>
+                                        </radialGradient>
+                                        <linearGradient id="goldHeart" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#fff0c6"/>
+                                            <stop offset="45%" stop-color="#e3b668"/>
+                                            <stop offset="100%" stop-color="#b78236"/>
+                                        </linearGradient>
+                                        <filter id="waxDrop" x="-30%" y="-30%" width="160%" height="160%">
+                                            <feDropShadow dx="0" dy="3.5" stdDeviation="3.2" flood-color="#470812" flood-opacity="0.28"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- Delicate inner hairline cardstock frame -->
+                                    <rect x="8" y="8" width="224" height="174" rx="4" fill="none" stroke="rgba(176,120,132,0.32)" stroke-width="0.9"/>
+
+                                    <!-- Faint lower side envelope fold creases -->
+                                    <path d="M 0 190 L 94 106 M 240 190 L 146 106" stroke="rgba(148,96,104,0.16)" stroke-width="1" fill="none"/>
+
+                                    <!-- Soft cast shadow right beneath the folded V-flap -->
+                                    <path d="M 0 4 L 108 99 Q 120 109 132 99 L 240 4 L 240 14 L 132 108 Q 120 118 108 108 L 0 14 Z" fill="url(#envFlapShadow)"/>
+
+                                    <!-- Folded triangular envelope upper flap -->
+                                    <path d="M 0 0 L 240 0 L 240 3 L 132 96 Q 120 106 108 96 L 0 3 Z" fill="url(#envTopFlap)" stroke="rgba(164,104,116,0.28)" stroke-width="1"/>
+
+                                    <!-- Delicate gold-stitched accent lining just inside the V-flap edge -->
+                                    <path d="M 10 3 L 109 89 Q 120 98 131 89 L 230 3" fill="none" stroke="rgba(198,150,86,0.34)" stroke-width="0.85" stroke-dasharray="2.5 3"/>
+
+                                    <!-- Delicate botanical sprigs peeking gracefully from both sides of the wax seal -->
+                                    <g opacity="0.82" fill="none" stroke-linecap="round">
+                                        <!-- Left sprig -->
+                                        <path d="M 96 90 Q 75 88 55 78" stroke="#9e6d74" stroke-width="1.05"/>
+                                        <ellipse cx="78" cy="83" rx="5.2" ry="2.3" transform="rotate(-24 78 83)" fill="#e8b8c3" stroke="#9e6d74" stroke-width="0.6"/>
+                                        <ellipse cx="67" cy="87" rx="5" ry="2.2" transform="rotate(18 67 87)" fill="#f0ccd5" stroke="#9e6d74" stroke-width="0.6"/>
+                                        <ellipse cx="58" cy="79" rx="4.4" ry="2" transform="rotate(-14 58 79)" fill="#e5b0bd" stroke="#9e6d74" stroke-width="0.6"/>
+                                        <!-- Right sprig -->
+                                        <path d="M 144 90 Q 165 88 185 78" stroke="#9e6d74" stroke-width="1.05"/>
+                                        <ellipse cx="162" cy="83" rx="5.2" ry="2.3" transform="rotate(24 162 83)" fill="#e8b8c3" stroke="#9e6d74" stroke-width="0.6"/>
+                                        <ellipse cx="173" cy="87" rx="5" ry="2.2" transform="rotate(-18 173 87)" fill="#f0ccd5" stroke="#9e6d74" stroke-width="0.6"/>
+                                        <ellipse cx="182" cy="79" rx="4.4" ry="2" transform="rotate(14 182 79)" fill="#e5b0bd" stroke="#9e6d74" stroke-width="0.6"/>
+                                        <!-- Subtle gold berry dots -->
+                                        <circle cx="84" cy="94" r="1.4" fill="#c99b52"/>
+                                        <circle cx="156" cy="94" r="1.4" fill="#c99b52"/>
+                                    </g>
+
+                                    <!-- Organic Hand-Pressed Scalloped Velvet-Burgundy Wax Seal at Flap Apex -->
+                                    <g transform="translate(120, 92)" filter="url(#waxDrop)">
+                                        <!-- Irregular organic melted wax outer rim -->
+                                        <path d="M 0 -24 C 7 -25 13 -20 18 -16 C 23 -11 25 -4 24 3 C 23 11 19 18 12 22 C 6 25 -2 24 -9 23 C -17 21 -23 14 -24 6 C -25 -2 -23 -11 -18 -17 C -13 -22 -7 -23 0 -24 Z"
+                                              fill="url(#waxOuter)" stroke="#3e040e" stroke-width="0.7"/>
+                                        <!-- Pressed circular stamp bevel -->
+                                        <circle cx="0" cy="0" r="16.5" fill="url(#waxInner)" stroke="rgba(255,214,220,0.22)" stroke-width="1.1"/>
+                                        <circle cx="0" cy="0" r="14.2" fill="none" stroke="rgba(232,188,118,0.34)" stroke-width="0.8"/>
+                                        <!-- Warm top-left glossy wax highlight -->
+                                        <path d="M -13 -9 Q -6 -16 4 -15" fill="none" stroke="rgba(255,232,236,0.34)" stroke-width="1.8" stroke-linecap="round"/>
+                                        <!-- Embossed antique-gold heart in center of wax seal -->
+                                        <path d="M 0 7.5 C -9 1 -10 -7.5 -3.6 -8.5 C -1 -8.9 0 -6.2 0 -4.8 C 0 -6.2 1 -8.9 3.6 -8.5 C 10 -7.5 9 1 0 7.5 Z"
+                                              fill="url(#goldHeart)" stroke="rgba(78,10,20,0.42)" stroke-width="0.6"/>
+                                    </g>
+                                </svg>
+
+                                <div class="origami-cover-script">
+                                    <div class="origami-cover-name" dir="ltr">For Basmala</div>
+                                    <div class="origami-cover-note">كل سنة وانتي طيبة ✦</div>
+                                </div>
+
                                 <div class="origami-pull-tab" id="origamiPullTab">
-                                    <span>↑</span>
-                                    <span>اسحبي هنا</span>
+                                    <span class="pull-chev" aria-hidden="true">⌃</span>
+                                    <span>اسحبي لأعلى</span>
                                 </div>
                             </div>
 
                             <div class="origami-inside-top">
-                                <div class="origami-close-grip" id="origamiCloseGrip">↓ اسحبي للأسفل للإغلاق</div>
+                                <div class="origami-close-grip" id="origamiCloseGrip">⌄ اسحبي لأسفل</div>
                                 <div class="paper-sheet">
                                     <!-- 7 Hand-painted watercolor hearts arch matching Ice Bear reference! -->
                                     <svg class="origami-arch-hearts" id="origamiArchHearts" viewBox="0 0 200 84" aria-hidden="true">
@@ -1814,7 +1933,7 @@
                     </div>
                 </div>
 
-                <div class="origami-hint" id="origamiHint">↑ امسكي الورقة واسحبي لأعلى لفتح الكارت</div>
+                <div class="origami-hint" id="origamiHint">امسكي الورقة واسحبيها لأعلى ✦</div>
 
                 <!-- Synchronized Surprise Birthday Message Revealed with Card Opening -->
                 <div class="origami-message-reveal" id="origamiMessageReveal" aria-live="polite">
@@ -2642,6 +2761,11 @@
             clearInterval(birthdayTimer);
             birthdayTimer = setInterval(updateBirthdayCounter, 1000);
             if (floatingMusic) floatingMusic.classList.add('is-visible');
+            const p3El = document.getElementById('p3');
+            if (p3El) p3El.scrollTop = 0;
+            if (typeof window.syncGarlandWithP3Scroll === 'function') {
+                window.syncGarlandWithP3Scroll();
+            }
 
             if (birthdaySong) {
                 birthdaySong.currentTime = 0;
@@ -5327,6 +5451,12 @@
             document.getElementById('p4').classList.add('active');
             if (floatingMusic) floatingMusic.classList.remove('is-visible');
             if (birthdaySong) birthdaySong.pause();
+            const topGarland = document.getElementById('top-lights');
+            if (topGarland) {
+                topGarland.style.opacity = '';
+                topGarland.style.transform = '';
+                topGarland.style.visibility = '';
+            }
             if (typeof confetti === 'function') {
                 confetti({ particleCount: 150, spread: 60, origin: { y: 0.8 }, colors: ['#560009', '#b8894a', '#efe3d4'] });
             }
@@ -5503,8 +5633,8 @@
                 }
                 if (hint) {
                     hint.textContent = isOpen
-                        ? '↓ اسحبي الكارت لأسفل لإغلاقه مرة أخرى'
-                        : '↑ امسكي الورقة واسحبي لأعلى لفتح الكارت';
+                        ? 'اسحبي الورقة لأسفل لإغلاق الكارت ⌄'
+                        : 'امسكي الورقة واسحبيها لأعلى ✦';
                 }
 
                 if (isOpen && !celebratedOnce) {
@@ -5518,6 +5648,39 @@
                         });
                     }
                 }
+            }
+
+            const pullTab = document.getElementById('origamiPullTab');
+            let nudgeTimer = null;
+
+            function playMicroPeek(fromClosed) {
+                if (animRaf !== null) { cancelAnimationFrame(animRaf); animRaf = null; }
+                const peak = fromClosed ? 0.068 : 0.935;
+                const rest = fromClosed ? 0 : 1;
+                const t0 = performance.now();
+                const dur = 320;
+                playPaperRustle(0.18);
+
+                if (pullTab) pullTab.classList.add('is-nudge-hint');
+                if (hint) hint.classList.add('is-nudge-hint');
+                clearTimeout(nudgeTimer);
+                nudgeTimer = setTimeout(() => {
+                    if (pullTab) pullTab.classList.remove('is-nudge-hint');
+                    if (hint) hint.classList.remove('is-nudge-hint');
+                }, 650);
+
+                function step(now) {
+                    const u = clamp01((now - t0) / dur);
+                    const wave = Math.sin(u * Math.PI);
+                    render(rest + (peak - rest) * wave);
+                    if (u < 1) {
+                        animRaf = requestAnimationFrame(step);
+                    } else {
+                        animRaf = null;
+                        render(rest);
+                    }
+                }
+                animRaf = requestAnimationFrame(step);
             }
 
             function animateTo(target) {
@@ -5546,6 +5709,9 @@
 
             function onPointerDown(e) {
                 if (e.button !== undefined && e.button !== 0) return;
+                // Only initiate drag when grabbing the physical card cover, base, pull-tab, or close-lip
+                if (!e.target || !e.target.closest('.origami-flap, .origami-base-half, .origami-pull-tab, .origami-close-grip')) return;
+                e.preventDefault();
                 if (animRaf !== null) { cancelAnimationFrame(animRaf); animRaf = null; }
                 dragging = true;
                 activePointerId = e.pointerId;
@@ -5564,7 +5730,7 @@
                 const now = performance.now();
                 const dt = Math.max(8, now - lastTime);
                 const dyStep = e.clientY - lastY;
-                velocity = dyStep / dt; // negative = flicking UP (open), positive = flicking DOWN (close)
+                velocity = dyStep / dt; // negative = dragging UP (open), positive = dragging DOWN (close)
                 lastY = e.clientY;
                 lastTime = now;
 
@@ -5590,21 +5756,20 @@
                 stage.classList.remove('is-dragging');
                 try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
 
-                // Gentle tap fallback toggles smoothly open/closed; drag uses real position + flick velocity!
-                if (movedPx < 8) {
-                    animateTo(startProgress < 0.5 ? 1 : 0);
+                // STRICT DRAG-ONLY: a tap/click without dragging NEVER opens or closes the card —
+                // instead give a playful tactile micro-peek bounce so the user feels they must drag it!
+                if (movedPx < 16) {
+                    playMicroPeek(startProgress < 0.5);
                     return;
                 }
 
                 let target;
-                if (velocity < -0.32) {
-                    target = 1; // Fast upward flick -> open!
-                } else if (velocity > 0.32) {
-                    target = 0; // Fast downward flick -> close!
-                } else if (startProgress < 0.5) {
-                    target = progress > 0.34 ? 1 : 0;
+                if (startProgress < 0.5) {
+                    const shouldOpen = progress >= 0.44 || (movedPx >= 36 && velocity < -0.35 && progress >= 0.22);
+                    target = shouldOpen ? 1 : 0;
                 } else {
-                    target = progress < 0.66 ? 0 : 1;
+                    const shouldClose = progress <= 0.56 || (movedPx >= 36 && velocity > 0.35 && progress <= 0.78);
+                    target = shouldClose ? 0 : 1;
                 }
                 animateTo(target);
             }
@@ -5614,20 +5779,41 @@
             stage.addEventListener('pointerup', onPointerEnd);
             stage.addEventListener('pointercancel', onPointerEnd);
 
-            // Expose helper so automated verification or keyboard accessibility can inspect/animate smoothly
+            // Expose read-only progress getter + helper for inspection
+            window.getOrigamiCardProgress = () => progress;
             window.setOrigamiCardProgress = (p) => render(p);
-            window.animateOrigamiCard = (target) => animateTo(target);
 
             // Initialize strictly closed (0% open — nothing inside visible!)
             render(0);
 
-            // Smoothly fade the fixed top garland out of the way when scrolling down #p3 (reappears at scroll top!)
+            // Continuous 1:1 scroll-linked lift & fade of the top HAPPY BIRTHDAY garland on #p3:
+            // disappears immediately & smoothly the moment user scrolls down, never overlapping content!
             const p3ScrollEl = document.getElementById('p3');
             const topGarland = document.getElementById('top-lights');
-            if (p3ScrollEl && topGarland) {
-                p3ScrollEl.addEventListener('scroll', () => {
-                    topGarland.classList.toggle('is-scrolled', p3ScrollEl.scrollTop > 36);
-                }, { passive: true });
+            function syncGarlandWithP3Scroll() {
+                if (!p3ScrollEl || !topGarland) return;
+                if (!p3ScrollEl.classList.contains('active')) {
+                    topGarland.style.opacity = '';
+                    topGarland.style.transform = '';
+                    topGarland.style.visibility = '';
+                    return;
+                }
+                const st = Math.max(0, p3ScrollEl.scrollTop);
+                if (st <= 1) {
+                    topGarland.style.opacity = '1';
+                    topGarland.style.transform = 'translate3d(0, 0, 0)';
+                    topGarland.style.visibility = 'visible';
+                } else {
+                    const fade = clamp01(1 - st / 92);
+                    const lift = Math.min(st, 220);
+                    topGarland.style.opacity = fade.toFixed(3);
+                    topGarland.style.transform = `translate3d(0, ${(-lift).toFixed(1)}px, 0)`;
+                    topGarland.style.visibility = fade <= 0.01 ? 'hidden' : 'visible';
+                }
+            }
+            window.syncGarlandWithP3Scroll = syncGarlandWithP3Scroll;
+            if (p3ScrollEl) {
+                p3ScrollEl.addEventListener('scroll', syncGarlandWithP3Scroll, { passive: true });
             }
         })();
     </script>

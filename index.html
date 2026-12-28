@@ -75,18 +75,47 @@
             opacity: 0.82;
         }
 
-        .lights { position: absolute; top: 0; width: 100%; display: flex; justify-content: space-around; z-index: 10; padding: 10px 0; contain: layout style; }
-        .light {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            box-shadow: 0 0 10px currentColor;
-            will-change: transform, opacity;
-            animation: blink 1.2s infinite alternate ease-in-out;
+        /* Festive Vintage Birthday Bunting Garland (GPU-composited gentle sway + fairy pearls) */
+        .lights {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 76px;
+            z-index: 12;
+            pointer-events: none;
+            overflow: visible;
+            contain: layout style;
         }
-        @keyframes blink { 
-            0% { opacity: 0.35; transform: scale3d(0.85, 0.85, 1); } 
-            100% { opacity: 0.95; transform: scale3d(1.22, 1.22, 1); } 
+
+        .bunting-svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 5px 8px rgba(62, 11, 20, 0.14));
+        }
+
+        .bunting-flag {
+            transform-box: fill-box;
+            transform-origin: 50% 0%;
+            will-change: transform;
+            animation: buntingSway var(--sway-dur, 3.8s) ease-in-out var(--sway-delay, 0s) infinite alternate;
+        }
+
+        @keyframes buntingSway {
+            0%   { transform: rotate(-2.4deg); }
+            100% { transform: rotate(2.4deg); }
+        }
+
+        .bunting-bulb {
+            will-change: opacity;
+            animation: bulbTwinkle 1.8s ease-in-out var(--bulb-delay, 0s) infinite alternate;
+        }
+
+        @keyframes bulbTwinkle {
+            0%   { opacity: 0.42; }
+            100% { opacity: 1; }
         }
 
         /* Single GPU-composited floating hearts layer (transform + opacity ONLY, zero canvas redraws!) */
@@ -802,12 +831,7 @@
         /* ==================== RESPONSIVE TABLET & DESKTOP (PC) LAYOUT ==================== */
         @media (min-width: 768px) {
             .lights {
-                padding: 14px 24px;
-            }
-
-            .light {
-                width: 12px;
-                height: 12px;
+                height: 92px;
             }
 
             #p1.page,
@@ -844,7 +868,7 @@
                 width: min(92vw, 860px);
                 max-width: 860px;
                 height: 92vh;
-                padding-top: 34px;
+                padding-top: 66px;
             }
 
             .birthday-shell {
@@ -965,7 +989,7 @@
         </div>
     </section>
 
-    <section id="p3" class="page birthday-page" style="overflow-y: auto; padding-top: 24px;">
+    <section id="p3" class="page birthday-page" style="overflow-y: auto; padding-top: 56px;">
         <div class="birthday-shell">
             <h2 class="birthday-title">🙈❤️عمر الكتكوته</h2>
 
@@ -1023,16 +1047,150 @@
         const birthdaySong = document.getElementById('birthdaySong');
         const birthdayMusicIcon = document.getElementById('birthdayMusicIcon');
 
-        const lightsContainer = document.getElementById('top-lights');
-        for(let i=0; i<20; i++) {
-            const light = document.createElement('div');
-            light.className = 'light';
-            const c = ['#6e0a16', '#b8894a', '#8f1323', '#470609'][i % 4];
-            light.style.backgroundColor = c;
-            light.style.color = c;
-            light.style.animationDelay = (i * 0.12) + 's';
-            lightsContainer.appendChild(light);
-        }
+        // Festive Vintage Birthday Bunting Garland (curved draped swags, cream/burgundy/gold pennants & warm fairy pearls!)
+        (function initBirthdayBunting() {
+            const container = document.getElementById('top-lights');
+            if (!container) return;
+
+            function renderBunting() {
+                const vw = Math.max(320, window.innerWidth || 390);
+                const isWide = vw >= 768;
+                const swags = vw >= 1100 ? 3 : 2;
+                const svgH = isWide ? 92 : 76;
+                const dipY = isWide ? 36 : 28;
+                const flagW = isWide ? 30 : 22;
+                const flagH = isWide ? 36 : 27;
+                const flagsPerSwag = isWide ? 9 : 7;
+                const swagW = vw / swags;
+
+                const palettes = [
+                    { fill: 'url(#bFlagBurgDeep)', stroke: '#3a0409', motif: 'star', motifFill: '#f5d89e' },
+                    { fill: 'url(#bFlagCream)',    stroke: '#8a1120', motif: 'heart', motifFill: '#7a0d1c' },
+                    { fill: 'url(#bFlagGold)',     stroke: '#805a24', motif: 'dot', motifFill: '#fff9ef' },
+                    { fill: 'url(#bFlagBurgRich)', stroke: '#4a060d', motif: 'dot', motifFill: '#f5d89e' }
+                ];
+
+                let defs = `
+                    <defs>
+                        <linearGradient id="bFlagBurgDeep" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#6e0a16"/>
+                            <stop offset="100%" stop-color="#470609"/>
+                        </linearGradient>
+                        <linearGradient id="bFlagBurgRich" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#9a1728"/>
+                            <stop offset="100%" stop-color="#6c0a16"/>
+                        </linearGradient>
+                        <linearGradient id="bFlagCream" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fffdf9"/>
+                            <stop offset="100%" stop-color="#efe1d0"/>
+                        </linearGradient>
+                        <linearGradient id="bFlagGold" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#d4a65e"/>
+                            <stop offset="100%" stop-color="#a77836"/>
+                        </linearGradient>
+                        <radialGradient id="bBulbGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fff9dc"/>
+                            <stop offset="55%" stop-color="#f5c976" stop-opacity="0.85"/>
+                            <stop offset="100%" stop-color="#d49740" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>`;
+
+                let cords = '';
+                let flags = '';
+                let bulbs = '';
+                let bows = '';
+                let globalIdx = 0;
+
+                for (let s = 0; s < swags; s++) {
+                    const x0 = s * swagW;
+                    const x2 = (s + 1) * swagW;
+                    const xm = (x0 + x2) * 0.5;
+                    const y0 = 2;
+                    const ym = dipY * 2; // Quadratic Bezier control point -> midpoint reaches y = (y0 + ym)/2 ≈ dipY
+
+                    cords += `<path d="M ${x0.toFixed(1)} ${y0} Q ${xm.toFixed(1)} ${ym} ${x2.toFixed(1)} ${y0}" fill="none" stroke="#6f4830" stroke-width="${isWide ? 2.2 : 1.8}" stroke-linecap="round"/>`;
+                    cords += `<path d="M ${x0.toFixed(1)} ${(y0 + 0.7).toFixed(1)} Q ${xm.toFixed(1)} ${(ym + 0.7).toFixed(1)} ${x2.toFixed(1)} ${(y0 + 0.7).toFixed(1)}" fill="none" stroke="rgba(232,192,126,0.55)" stroke-width="0.9"/>`;
+
+                    for (let i = 0; i < flagsPerSwag; i++) {
+                        const t = (i + 0.5) / flagsPerSwag;
+                        const mt = 1 - t;
+                        const px = mt * mt * x0 + 2 * mt * t * xm + t * t * x2;
+                        const py = mt * mt * y0 + 2 * mt * t * ym + t * t * y0;
+                        // Exact tangent along Bezier curve so each pennant aligns naturally with the draped string
+                        const dx = 2 * mt * (xm - x0) + 2 * t * (x2 - xm);
+                        const dy = 2 * mt * (ym - y0) + 2 * t * (y0 - ym);
+                        const deg = Math.atan2(dy, dx) * (180 / Math.PI);
+
+                        const pal = palettes[globalIdx % palettes.length];
+                        const hw = flagW * 0.5;
+                        const swayDur = (3.1 + (globalIdx % 4) * 0.45).toFixed(2);
+                        const swayDelay = (-(globalIdx * 0.37) % 3.2).toFixed(2);
+
+                        let motifSvg = '';
+                        const my = flagH * 0.38;
+                        if (pal.motif === 'star') {
+                            const r1 = isWide ? 4.4 : 3.4, r2 = r1 * 0.36;
+                            motifSvg = `<polygon points="0,${(my - r1).toFixed(1)} ${r2.toFixed(1)},${(my - r2).toFixed(1)} ${r1.toFixed(1)},${my.toFixed(1)} ${r2.toFixed(1)},${(my + r2).toFixed(1)} 0,${(my + r1).toFixed(1)} ${(-r2).toFixed(1)},${(my + r2).toFixed(1)} ${(-r1).toFixed(1)},${my.toFixed(1)} ${(-r2).toFixed(1)},${(my - r2).toFixed(1)}" fill="${pal.motifFill}"/>`;
+                        } else if (pal.motif === 'heart') {
+                            const sc = isWide ? 0.38 : 0.30;
+                            motifSvg = `<path d="M0 4.5 C-5.5 -0.5 -5.5 -5.5 0 -2 C5.5 -5.5 5.5 -0.5 0 4.5 Z" transform="translate(0,${(my + 0.5).toFixed(1)}) scale(${sc})" fill="${pal.motifFill}"/>`;
+                        } else {
+                            motifSvg = `<circle cx="0" cy="${my.toFixed(1)}" r="${isWide ? 2.5 : 2.0}" fill="${pal.motifFill}"/>`;
+                        }
+
+                        // Subtle stitched inner trim on cream flags for boutique handmade look
+                        const trimSvg = pal.motif === 'heart'
+                            ? `<polygon points="${(-hw + 3.2).toFixed(1)},2.4 ${(hw - 3.2).toFixed(1)},2.4 0,${(flagH - 4.8).toFixed(1)}" fill="none" stroke="rgba(138,17,32,0.28)" stroke-width="0.9" stroke-dasharray="2.2 1.8"/>`
+                            : '';
+
+                        flags += `
+                            <g transform="translate(${px.toFixed(1)},${py.toFixed(1)}) rotate(${deg.toFixed(1)})">
+                                <g class="bunting-flag" style="--sway-dur:${swayDur}s;--sway-delay:${swayDelay}s">
+                                    <polygon points="${(-hw).toFixed(1)},0 ${hw.toFixed(1)},0 0,${flagH.toFixed(1)}" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="1" stroke-linejoin="round"/>
+                                    ${trimSvg}
+                                    ${motifSvg}
+                                </g>
+                            </g>`;
+
+                        // Tiny glowing golden fairy-light pearl between flags along the cord!
+                        if (i < flagsPerSwag - 1) {
+                            const tb = (i + 1) / flagsPerSwag;
+                            const mb = 1 - tb;
+                            const bx = mb * mb * x0 + 2 * mb * tb * xm + tb * tb * x2;
+                            const by = mb * mb * y0 + 2 * mb * tb * ym + tb * tb * y0;
+                            const bDelay = ((globalIdx * 0.28) % 1.8).toFixed(2);
+                            bulbs += `
+                                <g class="bunting-bulb" style="--bulb-delay:${bDelay}s">
+                                    <circle cx="${bx.toFixed(1)}" cy="${(by + 1.5).toFixed(1)}" r="${isWide ? 7.5 : 6}" fill="url(#bBulbGlow)"/>
+                                    <circle cx="${bx.toFixed(1)}" cy="${(by + 1.5).toFixed(1)}" r="${isWide ? 2.6 : 2.1}" fill="#fff8dc" stroke="#c08b3e" stroke-width="0.7"/>
+                                </g>`;
+                        }
+
+                        globalIdx++;
+                    }
+
+                    // Delicate velvet-burgundy satin bow at each swag junction between arches
+                    if (s > 0) {
+                        const bx = x0, by = y0 + 4;
+                        const sc = isWide ? 1.05 : 0.85;
+                        bows += `
+                            <g transform="translate(${bx.toFixed(1)},${by}) scale(${sc})">
+                                <path d="M0,0 C-10,-8 -15,3 -2,3 C-10,9 -7,17 -2,12 L0,4 L2,12 C7,17 10,9 2,3 C15,3 10,-8 0,0 Z" fill="#7c0e1e" stroke="#470609" stroke-width="0.9" stroke-linejoin="round"/>
+                                <circle cx="0" cy="1.5" r="2.8" fill="#9a1728" stroke="#470609" stroke-width="0.8"/>
+                            </g>`;
+                    }
+                }
+
+                container.innerHTML = `<svg class="bunting-svg" viewBox="0 0 ${vw} ${svgH}" preserveAspectRatio="none" aria-hidden="true">${defs}${cords}${flags}${bulbs}${bows}</svg>`;
+            }
+
+            renderBunting();
+            let resizeTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(renderBunting, 120);
+            });
+        })();
 
         // Single-layer GPU-animated hearts (strictly transform + opacity, zero JS per-frame redraw!)
         (function initGpuHeartsLayer() {

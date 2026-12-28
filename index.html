@@ -3289,12 +3289,6 @@
                 ctx.fillStyle = fillCol;
                 ctx.fillText(digit, 0, -14);
 
-                // Cute glossy inner white dot highlight on number
-                ctx.fillStyle = 'rgba(255,255,255,0.75)';
-                ctx.beginPath();
-                ctx.arc(-3, -21, 2.2, 0, Math.PI * 2);
-                ctx.fill();
-
                 // Flickering animated flame
                 if (flameOn && flameScale > 0.04) {
                     const flk = Math.sin(time * 24 + (digit === '1' ? 0 : 1.9)) * 0.11;

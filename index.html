@@ -86,6 +86,12 @@
             pointer-events: none;
             overflow: visible;
             contain: layout style;
+            transition: opacity 0.32s ease, transform 0.36s ease;
+        }
+
+        .lights.is-scrolled {
+            opacity: 0;
+            transform: translate3d(0, -18px, 0);
         }
 
         .bunting-svg {
@@ -180,68 +186,45 @@
             padding: 30px 24px 28px;
             overflow: visible;
             background:
-                radial-gradient(circle at 50% 48%, rgba(255, 252, 246, 0.92) 0%, rgba(255, 248, 240, 0.66) 52%, rgba(246, 236, 224, 0.56) 100%);
-            border: 1.5px solid rgba(110, 10, 22, 0.24);
+                radial-gradient(circle at 50% 48%, rgba(255, 253, 249, 0.88) 0%, rgba(255, 249, 242, 0.64) 58%, rgba(246, 237, 226, 0.56) 100%);
+            border: 1px solid rgba(110, 10, 22, 0.14);
             box-shadow:
-                0 24px 52px rgba(62, 11, 20, 0.14),
-                inset 0 1px 0 rgba(255, 255, 255, 0.85),
-                inset 0 0 28px rgba(184, 137, 74, 0.08);
+                0 22px 48px rgba(62, 11, 20, 0.11),
+                inset 0 1px 0 rgba(255, 255, 255, 0.88);
         }
 
-        /* Embossed double inner stationery border */
-        .gift-card::before {
-            content: '';
+        /* Single lush velvet-burgundy satin bow perched gracefully on the top-right corner of the card */
+        .card-corner-bow {
             position: absolute;
-            inset: 11px;
-            border-radius: 26px;
-            border: 1px solid rgba(110, 10, 22, 0.20);
-            box-shadow:
-                inset 0 0 0 3px rgba(255, 252, 247, 0.52),
-                inset 0 0 0 4px rgba(184, 137, 74, 0.26);
+            top: -18px;
+            right: -16px;
+            width: 82px;
+            height: 82px;
             pointer-events: none;
-            z-index: 1;
+            z-index: 6;
+            transform: rotate(22deg);
+            filter: drop-shadow(0 8px 14px rgba(58, 6, 13, 0.24));
         }
 
-        /* Ornate vintage filigree corner flourishes */
-        .card-corner {
-            position: absolute;
-            width: 44px;
-            height: 44px;
-            pointer-events: none;
-            z-index: 2;
-            opacity: 0.88;
-        }
-
-        .card-corner.tl { top: 15px; left: 15px; }
-        .card-corner.tr { top: 15px; right: 15px; transform: scaleX(-1); }
-        .card-corner.bl { bottom: 15px; left: 15px; transform: scaleY(-1); }
-        .card-corner.br { bottom: 15px; right: 15px; transform: scale(-1); }
-
-        .gift-age-pill {
+        .gift-age-heading {
             position: relative;
             z-index: 3;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 9px;
-            margin: 2px auto 6px;
-            padding: 7px 22px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #8c1322 0%, #580710 100%);
-            border: 1px solid rgba(236, 198, 128, 0.58);
-            color: #fffaf3;
-            font-family: 'Cairo', sans-serif;
-            font-size: 0.98rem;
-            font-weight: 800;
+            margin: 2px auto 4px;
+            color: var(--burgundy-main);
+            font-family: 'Amiri', serif;
+            font-size: 1.62rem;
+            font-weight: 700;
             letter-spacing: 0.01em;
-            box-shadow:
-                0 8px 20px rgba(71, 6, 9, 0.24),
-                inset 0 1px 0 rgba(255, 240, 220, 0.28);
+            line-height: 1.25;
         }
 
-        .gift-age-pill .pill-star {
-            color: #f2cf86;
-            font-size: 0.78rem;
+        .gift-age-heading .age-spark {
+            color: #c29552;
+            font-size: 0.85rem;
             line-height: 1;
         }
 
@@ -251,39 +234,22 @@
             font-family: 'Playfair Display', 'Amiri', serif;
             font-style: italic;
             font-weight: 700;
-            font-size: 2.35rem;
+            font-size: 2.38rem;
             margin: 2px 0 0;
-            color: #220408;
+            color: #1f0508;
             letter-spacing: 0.03em;
             line-height: 1.18;
-            text-shadow: 0 2px 12px rgba(184, 137, 74, 0.18);
         }
 
         .burgundy-rule {
             position: relative;
             z-index: 3;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            width: 64%;
-            margin: 12px auto 2px;
-            color: var(--burgundy-main);
-            font-size: 0.72rem;
-            line-height: 1;
-        }
-
-        .burgundy-rule::before,
-        .burgundy-rule::after {
-            content: '';
-            flex: 1;
+            width: 52%;
             height: 1.5px;
+            margin: 12px auto 2px;
             border-radius: 999px;
-            background: linear-gradient(90deg, transparent, rgba(184, 137, 74, 0.55) 30%, var(--burgundy-main) 100%);
-        }
-
-        .burgundy-rule::after {
-            background: linear-gradient(270deg, transparent, rgba(184, 137, 74, 0.55) 30%, var(--burgundy-main) 100%);
+            background: linear-gradient(90deg, transparent, rgba(184, 137, 74, 0.5) 22%, var(--burgundy-main) 50%, rgba(184, 137, 74, 0.5) 78%, transparent);
+            opacity: 0.85;
         }
 
         .age-badge {
@@ -893,6 +859,492 @@
             display: none;
         }
 
+        /* ==================== INTERACTIVE HANDMADE 3D ORIGAMI ICE BEAR POP-UP CARD (#p3) ==================== */
+        .origami-section {
+            margin: 6px auto 26px;
+            padding: 4px 0 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .origami-stage-wrap {
+            --card-w: 204px;
+            --card-h: 174px;
+            position: relative;
+            width: min(100%, 340px);
+            height: calc(var(--card-h) * 2 + 54px);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            perspective: 1150px;
+            overflow: visible;
+            touch-action: none;
+            cursor: grab;
+        }
+
+        .origami-stage-wrap.is-dragging {
+            cursor: grabbing;
+        }
+
+        /* 3D card body positioned cleanly so closed card sits balanced in stage and opens smoothly upward */
+        .origami-card-3d {
+            position: relative;
+            width: var(--card-w);
+            height: calc(var(--card-h) * 2);
+            margin-top: 12px;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        /* Soft real paper shadow under the handmade card on the desk */
+        .origami-desk-shadow {
+            position: absolute;
+            left: 50%;
+            top: var(--card-h);
+            width: calc(var(--card-w) + 12px);
+            height: var(--card-h);
+            transform: translateX(-50%) translateZ(-8px);
+            border-radius: 6px;
+            background: rgba(62, 16, 22, 0.18);
+            filter: blur(14px);
+            pointer-events: none;
+            will-change: transform, opacity, height;
+        }
+
+        /* Shared textured cotton watercolor paper look + outer handmade mat border */
+        .paper-sheet {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 30% 25%, rgba(255, 254, 250, 0.96), rgba(246, 240, 232, 0.96) 65%, rgba(238, 229, 218, 0.96) 100%);
+            border: 8px solid #d9a7b0;
+            box-shadow:
+                inset 0 0 0 1px rgba(110, 10, 22, 0.08),
+                inset 0 1px 12px rgba(130, 88, 72, 0.08);
+            overflow: hidden;
+        }
+
+        .paper-sheet::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.48;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.55  0 0 0 0 0.44  0 0 0 0 0.36  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+        }
+
+        /* Lower stationary half of the handmade card */
+        .origami-base-half {
+            position: absolute;
+            left: 0;
+            top: var(--card-h);
+            width: var(--card-w);
+            height: var(--card-h);
+            transform-style: preserve-3d;
+            border-radius: 0 0 6px 6px;
+        }
+
+        .origami-base-half .paper-sheet {
+            border-top-width: 0;
+            border-radius: 0 0 6px 6px;
+        }
+
+        /* Subtle paper fold crease line across the spine */
+        .origami-spine-crease {
+            position: absolute;
+            top: 0;
+            left: 8px;
+            right: 8px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(84, 42, 48, 0.22) 15%, rgba(84, 42, 48, 0.28) 50%, rgba(84, 42, 48, 0.22) 85%, transparent);
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        /* Dynamic cast fold shadow inside bottom half while cover lifts */
+        .origami-fold-shadow {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(58, 12, 20, 0.42) 0%, rgba(58, 12, 20, 0.14) 45%, transparent 100%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 3;
+            will-change: opacity;
+        }
+
+        /* Hinged upper flap: starts folded DOWN over bottom half (rotateX 0deg), rotates UP to 180deg! */
+        .origami-flap {
+            position: absolute;
+            left: 0;
+            top: var(--card-h);
+            width: var(--card-w);
+            height: var(--card-h);
+            transform-origin: 50% 0%;
+            transform-style: preserve-3d;
+            z-index: 12;
+            will-change: transform;
+        }
+
+        /* Front closed cover of handmade card (visible when closed, p < 0.5) */
+        .origami-cover-front {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transform: translateZ(2px);
+            border-radius: 5px 5px 6px 6px;
+            background:
+                radial-gradient(circle at 50% 38%, #fffdf8 0%, #f6ece1 68%, #ecdcd0 100%);
+            border: 8px solid #8c1729;
+            box-shadow:
+                0 10px 26px rgba(62, 11, 20, 0.22),
+                inset 0 0 0 1.5px rgba(212, 168, 98, 0.48),
+                inset 0 0 18px rgba(110, 10, 22, 0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 12px 24px;
+            overflow: visible;
+        }
+
+        .origami-cover-front::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.42;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' seed='4'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.48  0 0 0 0 0.34  0 0 0 0 0.26  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+        }
+
+        .origami-cover-seal {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 32%, #a81c31, #6b0a17 68%, #47050c 100%);
+            border: 2px solid rgba(242, 208, 138, 0.62);
+            box-shadow: 0 6px 16px rgba(71, 6, 9, 0.28), inset 0 2px 5px rgba(255, 220, 226, 0.3);
+            display: grid;
+            place-items: center;
+            color: #fff6e6;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .origami-cover-label {
+            font-family: 'Amiri', serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--burgundy-deep);
+            line-height: 1.3;
+            position: relative;
+            z-index: 2;
+        }
+
+        .origami-cover-sub {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--ink-muted);
+            margin-top: 2px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Realistic protruding handmade paper pull-tab attached to flap bottom edge! */
+        .origami-pull-tab {
+            position: absolute;
+            left: 50%;
+            bottom: -30px;
+            transform: translateX(-50%) translateZ(2.5px);
+            padding: 6px 18px 7px;
+            border-radius: 0 0 16px 16px;
+            background: linear-gradient(180deg, #fffaf2 0%, #f1e3d3 100%);
+            border: 1.5px solid rgba(110, 10, 22, 0.34);
+            border-top: 1px dashed rgba(110, 10, 22, 0.3);
+            box-shadow: 0 8px 18px rgba(62, 11, 20, 0.16);
+            color: var(--burgundy-deep);
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            cursor: grab;
+            z-index: 20;
+            animation: tabNudge 2s ease-in-out infinite;
+        }
+
+        .origami-stage-wrap.is-open .origami-pull-tab,
+        .origami-stage-wrap.is-dragging .origami-pull-tab {
+            animation: none;
+        }
+
+        @keyframes tabNudge {
+            0%, 100% { transform: translateX(-50%) translateZ(2.5px) translateY(0); }
+            50%      { transform: translateX(-50%) translateZ(2.5px) translateY(-3px); }
+        }
+
+        .origami-pull-tab-back {
+            display: none;
+        }
+
+        /* Inside top backing (backface of rotating flap — becomes top half of open vertical card!) */
+        .origami-inside-top {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transform: rotateX(180deg) translateZ(-2px);
+            border-radius: 6px 6px 0 0;
+            overflow: visible;
+        }
+
+        .origami-inside-top .paper-sheet {
+            border-bottom-width: 0;
+            border-radius: 6px 6px 0 0;
+        }
+
+        /* 7 hand-painted watercolor hearts arching above Ice Bear's head (exact reference layout!) */
+        .origami-arch-hearts {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 178px;
+            height: 76px;
+            pointer-events: none;
+            z-index: 3;
+            will-change: transform, opacity;
+        }
+
+        .origami-arch-hearts .wc-heart {
+            transform-box: fill-box;
+            transform-origin: 50% 50%;
+            transition: transform 0.35s ease;
+        }
+
+        .origami-stage-wrap.is-open .origami-arch-hearts .wc-heart {
+            animation: wcHeartFloat 2.6s ease-in-out var(--hd, 0s) infinite alternate;
+        }
+
+        @keyframes wcHeartFloat {
+            0%   { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-3.5px) scale(1.06); }
+        }
+
+        /* 3D Pop-Up Layer: Ice Bear + Outstretched Hinged Paws + 4-Heart Accordion Garland! */
+        .origami-popup-layer {
+            position: absolute;
+            left: 50%;
+            top: calc(var(--card-h) - 104px);
+            width: calc(var(--card-w) + 96px);
+            height: 274px;
+            transform: translateX(-50%);
+            transform-style: preserve-3d;
+            pointer-events: none;
+            z-index: 16;
+            opacity: 0;
+            visibility: hidden;
+            will-change: transform, opacity;
+        }
+
+        .origami-bear-rig {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transform-origin: 50% 56%;
+            will-change: transform;
+        }
+
+        /* Soft realistic cast shadow directly beneath the popping paper cutout Ice Bear */
+        .origami-bear-shadow {
+            position: absolute;
+            left: 50%;
+            top: 22px;
+            width: 158px;
+            height: 236px;
+            transform: translateX(-50%) translateZ(-6px);
+            border-radius: 44% 44% 26% 26%;
+            background: radial-gradient(ellipse at center, rgba(64, 18, 26, 0.24) 0%, rgba(64, 18, 26, 0.08) 62%, transparent 80%);
+            filter: blur(8px);
+            opacity: 0;
+            will-change: opacity, transform;
+        }
+
+        /* Main Ice Bear hand-inked paper cutout SVG */
+        .ice-bear-body-svg {
+            position: absolute;
+            left: 50%;
+            top: 8px;
+            width: 168px;
+            height: 256px;
+            transform: translateX(-50%);
+            filter: drop-shadow(0 5px 8px rgba(52, 16, 22, 0.14));
+            overflow: visible;
+        }
+
+        /* Hinged left & right outstretched Ice Bear paws unfolding outward in 3D! */
+        .ice-bear-arm {
+            position: absolute;
+            top: 100px;
+            width: 70px;
+            height: 46px;
+            transform-style: preserve-3d;
+            will-change: transform;
+            filter: drop-shadow(0 4px 6px rgba(52, 16, 22, 0.12));
+        }
+
+        .ice-bear-arm.left {
+            left: calc(50% - 122px);
+            transform-origin: 96% 50%;
+        }
+
+        .ice-bear-arm.right {
+            left: calc(50% + 52px);
+            transform-origin: 4% 50%;
+        }
+
+        /* 4-Heart Accordion Paper Garland held across Ice Bear's paws (natural RTL order: كل سنة -> وانتي -> طيبة -> يا بسبوسة!) */
+        .accordion-garland {
+            position: absolute;
+            left: 50%;
+            top: 95px;
+            width: 288px;
+            height: 76px;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            will-change: transform;
+            filter: drop-shadow(0 7px 11px rgba(68, 12, 24, 0.18));
+        }
+
+        .acc-heart {
+            position: relative;
+            width: 74px;
+            height: 70px;
+            margin: 0 -3px;
+            transform-style: preserve-3d;
+            will-change: transform;
+            flex: 0 0 auto;
+        }
+
+        .acc-heart svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* Top close grip visible ONLY when fully open so user can drag DOWN to close again */
+        .origami-close-grip {
+            position: absolute;
+            left: 50%;
+            top: -26px;
+            transform: translateX(-50%);
+            padding: 4px 14px;
+            border-radius: 12px 12px 0 0;
+            background: rgba(255, 250, 244, 0.92);
+            border: 1px solid rgba(110, 10, 22, 0.24);
+            border-bottom: 0;
+            color: var(--burgundy-main);
+            font-size: 0.72rem;
+            font-weight: 800;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 22;
+        }
+
+        .origami-stage-wrap.is-open .origami-close-grip {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .origami-hint {
+            margin: 8px 0 0;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--burgundy-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            opacity: 0.88;
+        }
+
+        /* Synchronized Birthday Surprise Message below the handmade pop-up card */
+        .origami-message-reveal {
+            width: 100%;
+            max-width: 560px;
+            margin: 14px auto 0;
+            padding: 0 18px;
+            border-radius: 24px;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(140, 23, 41, 0.06), transparent 60%),
+                rgba(255, 252, 247, 0.92);
+            border: 1px solid rgba(110, 10, 22, 0.20);
+            box-shadow: 0 14px 30px rgba(62, 11, 20, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            text-align: center;
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            transform: translate3d(0, 14px, 0) scale(0.96);
+            transition: max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1), padding 0.45s ease, opacity 0.42s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+
+        .origami-message-reveal.is-revealed {
+            max-height: 220px;
+            padding: 20px 20px 22px;
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        .origami-msg-main {
+            margin: 0 0 8px;
+            font-family: 'Amiri', serif;
+            font-size: clamp(1.38rem, 5.2vw, 1.78rem);
+            font-weight: 700;
+            color: var(--burgundy-deep);
+            line-height: 1.45;
+        }
+
+        .origami-msg-sub {
+            margin: 0;
+            font-family: 'Cairo', sans-serif;
+            font-size: clamp(0.92rem, 3.6vw, 1.04rem);
+            font-weight: 700;
+            color: var(--ink-muted);
+            line-height: 1.8;
+        }
+
+        @media (max-width: 390px) {
+            .origami-stage-wrap {
+                --card-w: 190px;
+                --card-h: 164px;
+            }
+            .accordion-garland {
+                width: 266px;
+            }
+            .acc-heart {
+                width: 68px;
+                height: 65px;
+            }
+        }
+
         @media (max-width: 420px) {
             .birthday-shell {
                 padding: 20px 14px 30px;
@@ -923,6 +1375,12 @@
             }
         }
 
+        #p3.birthday-page {
+            overflow-y: auto;
+            padding-top: 126px;
+            padding-bottom: 44px;
+        }
+
         /* ==================== RESPONSIVE TABLET & DESKTOP (PC) LAYOUT ==================== */
         @media (min-width: 768px) {
             .lights {
@@ -943,25 +1401,16 @@
                 border-radius: 42px;
             }
 
-            .gift-card::before {
-                inset: 14px;
-                border-radius: 30px;
+            .card-corner-bow {
+                top: -22px;
+                right: -20px;
+                width: 100px;
+                height: 100px;
             }
 
-            .card-corner {
-                width: 54px;
-                height: 54px;
-            }
-
-            .card-corner.tl { top: 20px; left: 20px; }
-            .card-corner.tr { top: 20px; right: 20px; }
-            .card-corner.bl { bottom: 20px; left: 20px; }
-            .card-corner.br { bottom: 20px; right: 20px; }
-
-            .gift-age-pill {
-                font-size: 1.08rem;
-                padding: 8px 28px;
-                margin-bottom: 8px;
+            .gift-age-heading {
+                font-size: 1.92rem;
+                margin-bottom: 6px;
             }
 
             .gift-stage {
@@ -980,15 +1429,56 @@
             }
 
             .burgundy-rule {
-                width: 54%;
+                width: 46%;
                 margin-top: 14px;
+            }
+
+            .origami-stage-wrap {
+                --card-w: 228px;
+                --card-h: 192px;
+                width: 420px;
+            }
+
+            .accordion-garland {
+                width: 326px;
+                top: 104px;
+            }
+
+            .acc-heart {
+                width: 84px;
+                height: 80px;
+            }
+
+            .ice-bear-body-svg {
+                width: 184px;
+                height: 278px;
+            }
+
+            .ice-bear-arm {
+                top: 108px;
+                width: 78px;
+                height: 50px;
+            }
+
+            .ice-bear-arm.left {
+                left: calc(50% - 134px);
+            }
+
+            .ice-bear-arm.right {
+                left: calc(50% + 56px);
+            }
+
+            .origami-popup-layer {
+                top: calc(var(--card-h) - 114px);
+                height: 296px;
             }
 
             #p3.birthday-page {
                 width: min(92vw, 860px);
                 max-width: 860px;
-                height: 92vh;
-                padding-top: 186px;
+                height: 100vh;
+                padding-top: 206px;
+                padding-bottom: 48px;
             }
 
             .birthday-shell {
@@ -1083,43 +1573,44 @@
 
     <section id="p1" class="page active" style="justify-content: center;">
         <div class="card-glass gift-card">
-            <svg class="card-corner tl" viewBox="0 0 60 60" fill="none" aria-hidden="true">
-                <path d="M6 52 C6 24 24 6 52 6" stroke="#8a1120" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M12 46 C12 26 26 12 46 12" stroke="#c29552" stroke-width="1.15" stroke-linecap="round"/>
-                <path d="M6 34 C12 30 16 24 14 16 C22 18 28 14 34 6" stroke="#7c0e1e" stroke-width="1.2" stroke-linecap="round" fill="rgba(184,137,74,0.12)"/>
-                <circle cx="14" cy="14" r="2.6" fill="#8a1120"/>
-                <circle cx="24" cy="9" r="1.4" fill="#c29552"/>
-                <circle cx="9" cy="24" r="1.4" fill="#c29552"/>
-            </svg>
-            <svg class="card-corner tr" viewBox="0 0 60 60" fill="none" aria-hidden="true">
-                <path d="M6 52 C6 24 24 6 52 6" stroke="#8a1120" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M12 46 C12 26 26 12 46 12" stroke="#c29552" stroke-width="1.15" stroke-linecap="round"/>
-                <path d="M6 34 C12 30 16 24 14 16 C22 18 28 14 34 6" stroke="#7c0e1e" stroke-width="1.2" stroke-linecap="round" fill="rgba(184,137,74,0.12)"/>
-                <circle cx="14" cy="14" r="2.6" fill="#8a1120"/>
-                <circle cx="24" cy="9" r="1.4" fill="#c29552"/>
-                <circle cx="9" cy="24" r="1.4" fill="#c29552"/>
-            </svg>
-            <svg class="card-corner bl" viewBox="0 0 60 60" fill="none" aria-hidden="true">
-                <path d="M6 52 C6 24 24 6 52 6" stroke="#8a1120" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M12 46 C12 26 26 12 46 12" stroke="#c29552" stroke-width="1.15" stroke-linecap="round"/>
-                <path d="M6 34 C12 30 16 24 14 16 C22 18 28 14 34 6" stroke="#7c0e1e" stroke-width="1.2" stroke-linecap="round" fill="rgba(184,137,74,0.12)"/>
-                <circle cx="14" cy="14" r="2.6" fill="#8a1120"/>
-                <circle cx="24" cy="9" r="1.4" fill="#c29552"/>
-                <circle cx="9" cy="24" r="1.4" fill="#c29552"/>
-            </svg>
-            <svg class="card-corner br" viewBox="0 0 60 60" fill="none" aria-hidden="true">
-                <path d="M6 52 C6 24 24 6 52 6" stroke="#8a1120" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M12 46 C12 26 26 12 46 12" stroke="#c29552" stroke-width="1.15" stroke-linecap="round"/>
-                <path d="M6 34 C12 30 16 24 14 16 C22 18 28 14 34 6" stroke="#7c0e1e" stroke-width="1.2" stroke-linecap="round" fill="rgba(184,137,74,0.12)"/>
-                <circle cx="14" cy="14" r="2.6" fill="#8a1120"/>
-                <circle cx="24" cy="9" r="1.4" fill="#c29552"/>
-                <circle cx="9" cy="24" r="1.4" fill="#c29552"/>
+            <!-- Single lush velvet-burgundy satin ribbon bow on top-right corner of card -->
+            <svg class="card-corner-bow" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <defs>
+                    <linearGradient id="cBowMain" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#b9253d"/>
+                        <stop offset="52%" stop-color="#7c0d1d"/>
+                        <stop offset="100%" stop-color="#48040b"/>
+                    </linearGradient>
+                    <linearGradient id="cBowDark" x1="0" y1="0" x2="0.8" y2="1">
+                        <stop offset="0%" stop-color="#7c0d1d"/>
+                        <stop offset="100%" stop-color="#3c0309"/>
+                    </linearGradient>
+                    <radialGradient id="cBowKnot" cx="38%" cy="32%" r="68%">
+                        <stop offset="0%" stop-color="#c9314a"/>
+                        <stop offset="65%" stop-color="#780c1b"/>
+                        <stop offset="100%" stop-color="#45040b"/>
+                    </radialGradient>
+                </defs>
+                <!-- Soft flowing notched satin ribbon tails -->
+                <path d="M56 56 C44 74 34 90 26 106 L39 100 L45 111 C50 93 56 76 62 60 Z" fill="url(#cBowDark)"/>
+                <path d="M64 56 C76 74 86 90 94 106 L81 100 L75 111 C70 93 64 76 58 60 Z" fill="url(#cBowMain)"/>
+                <!-- Left puffy satin bow wing -->
+                <path d="M58 50 C40 24 10 26 11 49 C12 69 38 66 57 54 Z" fill="url(#cBowMain)" stroke="#44040a" stroke-width="1"/>
+                <path d="M54 51 C39 39 22 40 20 50 C25 56 39 56 54 52 Z" fill="rgba(50,3,9,0.34)"/>
+                <path d="M22 40 C30 33 41 35 48 42" stroke="rgba(255,228,233,0.48)" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- Right puffy satin bow wing -->
+                <path d="M62 50 C80 24 110 26 109 49 C108 69 82 66 63 54 Z" fill="url(#cBowMain)" stroke="#44040a" stroke-width="1"/>
+                <path d="M66 51 C81 39 98 40 100 50 C95 56 81 56 66 52 Z" fill="rgba(50,3,9,0.34)"/>
+                <path d="M98 40 C90 33 79 35 72 42" stroke="rgba(255,228,233,0.48)" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- Center gathered velvet knot -->
+                <rect x="51" y="43" width="18" height="17" rx="7" fill="url(#cBowKnot)" stroke="#44040a" stroke-width="1"/>
+                <circle cx="57" cy="48" r="2.2" fill="rgba(255,244,246,0.75)"/>
             </svg>
 
-            <div class="gift-age-pill">
-                <span class="pill-star" aria-hidden="true">✦</span>
+            <div class="gift-age-heading">
+                <span class="age-spark" aria-hidden="true">✦</span>
                 <span>أحلى 15 سنة</span>
-                <span class="pill-star" aria-hidden="true">✦</span>
+                <span class="age-spark" aria-hidden="true">✦</span>
             </div>
 
             <button class="gift-stage" id="giftStageBtn" type="button" onclick="openGiftBox(this)" aria-label="افتحي الهدية">
@@ -1138,7 +1629,7 @@
                 </div>
             </button>
             <h1 class="gift-title" dir="ltr">Basmala</h1>
-            <div class="burgundy-rule" aria-hidden="true"><span>✦</span></div>
+            <div class="burgundy-rule" aria-hidden="true"></div>
         </div>
     </section>
 
@@ -1148,7 +1639,7 @@
         </div>
     </section>
 
-    <section id="p3" class="page birthday-page" style="overflow-y: auto; padding-top: 118px;">
+    <section id="p3" class="page birthday-page">
         <div class="birthday-shell">
             <h2 class="birthday-title">🙈❤️عمر الكتكوته</h2>
 
@@ -1159,6 +1650,177 @@
                 <div class="age-tile"><strong id="ageHours">0</strong><span>ساعة</span></div>
                 <div class="age-tile"><strong id="ageMinutes">0</strong><span>دقيقة</span></div>
                 <div class="age-tile"><strong id="ageSeconds">0</strong><span>ثانية</span></div>
+            </div>
+
+            <!-- Interactive Handmade 3D Origami Pull-Tab Ice Bear Pop-Up Birthday Card -->
+            <div class="origami-section" id="origamiSection">
+                <div class="origami-stage-wrap" id="origamiStage" role="region" aria-label="بطاقة عيد ميلاد ورقية تفاعلية — اسحبي لفتح الكارت">
+                    <div class="origami-card-3d" id="origamiCard3d">
+                        <div class="origami-desk-shadow" id="origamiDeskShadow" aria-hidden="true"></div>
+
+                        <!-- Bottom Stationary Half of Handmade Watercolor Card -->
+                        <div class="origami-base-half">
+                            <div class="paper-sheet">
+                                <div class="origami-spine-crease"></div>
+                                <div class="origami-fold-shadow" id="origamiFoldShadow"></div>
+                            </div>
+                        </div>
+
+                        <!-- Hinged Rotating Cover Flap (Closed front -> Rotates 180deg UP to become Top Inside Half!) -->
+                        <div class="origami-flap" id="origamiFlap">
+                            <div class="origami-cover-front">
+                                <div class="origami-cover-seal" dir="ltr">15</div>
+                                <div class="origami-cover-label">كارت مخصوص ليكي</div>
+                                <div class="origami-cover-sub">اسحبي الورقة لأعلى ✨</div>
+                                <div class="origami-pull-tab" id="origamiPullTab">
+                                    <span>↑</span>
+                                    <span>اسحبي هنا</span>
+                                </div>
+                            </div>
+
+                            <div class="origami-inside-top">
+                                <div class="origami-close-grip" id="origamiCloseGrip">↓ اسحبي للأسفل للإغلاق</div>
+                                <div class="paper-sheet">
+                                    <!-- 7 Hand-painted watercolor hearts arch matching Ice Bear reference! -->
+                                    <svg class="origami-arch-hearts" id="origamiArchHearts" viewBox="0 0 200 84" aria-hidden="true">
+                                        <defs>
+                                            <radialGradient id="wcH1" cx="35%" cy="30%" r="70%">
+                                                <stop offset="0%" stop-color="#f7a8b8"/>
+                                                <stop offset="62%" stop-color="#d65a74"/>
+                                                <stop offset="100%" stop-color="#96233c"/>
+                                            </radialGradient>
+                                        </defs>
+                                        <g transform="translate(18,56) scale(0.85) rotate(-14)"><path class="wc-heart" style="--hd:0s"    d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.2"/></g>
+                                        <g transform="translate(44,34) scale(1.05) rotate(-9)"><path class="wc-heart" style="--hd:0.3s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.2"/></g>
+                                        <g transform="translate(72,19) scale(0.90) rotate(-5)"><path class="wc-heart" style="--hd:0.6s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.2"/></g>
+                                        <g transform="translate(100,15) scale(1.26)"><path class="wc-heart" style="--hd:0.2s"           d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.1"/></g>
+                                        <g transform="translate(128,19) scale(0.95) rotate(6)"><path class="wc-heart" style="--hd:0.5s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.2"/></g>
+                                        <g transform="translate(156,34) scale(1.05) rotate(11)"><path class="wc-heart" style="--hd:0.8s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.2"/></g>
+                                        <g transform="translate(182,56) scale(0.85) rotate(15)"><path class="wc-heart" style="--hd:0.4s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.2"/></g>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3D Pop-Up Layer: Authentic Ice Bear Cutout + Hinged Unfolding Arms + 4-Heart Accordion Banner! -->
+                        <div class="origami-popup-layer" id="origamiPopupLayer">
+                            <div class="origami-bear-rig" id="origamiBearRig">
+                                <div class="origami-bear-shadow" id="origamiBearShadow"></div>
+
+                                <!-- Left Outstretched Hinged Arm with Cute Paw Pads (unfolds in 3D!) -->
+                                <div class="ice-bear-arm left" id="iceBearArmL">
+                                    <svg viewBox="0 0 84 56" width="100%" height="100%" aria-hidden="true">
+                                        <path d="M80 12 C56 12 36 8 20 11 C7 14 4 36 17 42 C33 48 56 44 80 42 Z" fill="#ffffff" stroke="#2c2624" stroke-width="2.8" stroke-linejoin="round"/>
+                                        <path d="M17 42 C33 48 56 44 79 42 L79 37 C56 39 34 42 19 37 Z" fill="#e6ecef"/>
+                                        <!-- Authentic grey-beige Ice Bear paw pads -->
+                                        <ellipse cx="26" cy="28" rx="7.5" ry="6.2" fill="#cfc7bc" stroke="#2c2624" stroke-width="2"/>
+                                        <circle cx="15" cy="19" r="3" fill="#cfc7bc" stroke="#2c2624" stroke-width="1.7"/>
+                                        <circle cx="11" cy="27" r="2.8" fill="#cfc7bc" stroke="#2c2624" stroke-width="1.7"/>
+                                        <circle cx="15" cy="35" r="2.8" fill="#cfc7bc" stroke="#2c2624" stroke-width="1.7"/>
+                                    </svg>
+                                </div>
+
+                                <!-- Right Outstretched Hinged Arm with Cute Paw Pads (unfolds in 3D!) -->
+                                <div class="ice-bear-arm right" id="iceBearArmR">
+                                    <svg viewBox="0 0 84 56" width="100%" height="100%" aria-hidden="true">
+                                        <path d="M4 12 C28 12 48 8 64 11 C77 14 80 36 67 42 C51 48 28 44 4 42 Z" fill="#ffffff" stroke="#2c2624" stroke-width="2.8" stroke-linejoin="round"/>
+                                        <path d="M67 42 C51 48 28 44 5 42 L5 37 C28 39 50 42 65 37 Z" fill="#e6ecef"/>
+                                        <!-- Authentic grey-beige Ice Bear paw pads -->
+                                        <ellipse cx="58" cy="28" rx="7.5" ry="6.2" fill="#cfc7bc" stroke="#2c2624" stroke-width="2"/>
+                                        <circle cx="69" cy="19" r="3" fill="#cfc7bc" stroke="#2c2624" stroke-width="1.7"/>
+                                        <circle cx="73" cy="27" r="2.8" fill="#cfc7bc" stroke="#2c2624" stroke-width="1.7"/>
+                                        <circle cx="69" cy="35" r="2.8" fill="#cfc7bc" stroke="#2c2624" stroke-width="1.7"/>
+                                    </svg>
+                                </div>
+
+                                <!-- Main Hand-Inked Ice Bear Paper Cutout (exact features from reference drawings!) -->
+                                <svg class="ice-bear-body-svg" viewBox="0 0 180 272" aria-hidden="true">
+                                    <!-- Outer subtle cut-paper white margin -->
+                                    <path d="M55 34 C46 21 30 28 38 45 C26 64 23 94 25 128 C18 164 20 198 30 218 C32 232 29 246 39 253 C53 261 77 259 83 247 L85 233 C88 232 92 232 95 233 L97 247 C103 259 127 261 141 253 C151 246 148 232 150 218 C160 198 162 164 155 128 C157 94 154 64 142 45 C150 28 134 21 125 34 C112 25 68 25 55 34 Z"
+                                          fill="#fffefb" stroke="rgba(160,120,125,0.22)" stroke-width="6" stroke-linejoin="round"/>
+                                    <!-- Small round left & right Ice Bear ears -->
+                                    <circle cx="48" cy="40" r="11" fill="#ffffff" stroke="#2c2624" stroke-width="2.8"/>
+                                    <path d="M44 42 C44 37 49 36 52 38" fill="none" stroke="#cfd8dc" stroke-width="3" stroke-linecap="round"/>
+                                    <circle cx="132" cy="40" r="11" fill="#ffffff" stroke="#2c2624" stroke-width="2.8"/>
+                                    <path d="M136 42 C136 37 131 36 128 38" fill="none" stroke="#cfd8dc" stroke-width="3" stroke-linecap="round"/>
+
+                                    <!-- Main chubby pear-shaped Ice Bear body & head -->
+                                    <path d="M52 38 C68 28 112 28 128 38 C148 52 152 86 151 128 C159 162 157 198 147 217 C145 231 148 244 139 250 C127 257 104 256 98 245 L95 227 C91 228 89 228 85 227 L82 245 C76 256 53 257 41 250 C32 244 35 231 33 217 C23 198 21 162 29 128 C28 86 32 52 52 38 Z"
+                                          fill="#ffffff" stroke="#2c2624" stroke-width="2.8" stroke-linejoin="round"/>
+
+                                    <!-- Subtle pale watercolor shading along inner contour & feet -->
+                                    <path d="M35 128 C34 86 38 56 54 44 C41 58 37 88 39 128 C31 162 32 195 40 216 C41 229 39 242 46 248 C56 253 73 252 79 244 L82 226 L75 226 L72 242 C67 248 54 249 46 244 C41 240 43 228 41 215 C32 195 30 162 35 128 Z" fill="#e8eef0"/>
+                                    <path d="M145 215 C143 228 145 240 139 244 C131 249 116 248 111 242 L108 226 L101 226 L104 244 C110 252 128 253 138 248 C146 242 144 229 145 215 Z" fill="#e8eef0"/>
+
+                                    <!-- Subtle vertical & diagonal handmade origami paper crease lines on Ice Bear! -->
+                                    <line x1="90" y1="32" x2="90" y2="224" stroke="rgba(120, 95, 92, 0.14)" stroke-width="1.3"/>
+                                    <line x1="33" y1="126" x2="147" y2="126" stroke="rgba(120, 95, 92, 0.16)" stroke-width="1.3"/>
+
+                                    <!-- Iconic Ice Bear Face: spaced dot eyes, soft bridge line, horizontal oval black nose, curved right cheek & tiny gentle smile -->
+                                    <circle cx="74" cy="69" r="3.4" fill="#231f1e"/>
+                                    <circle cx="106" cy="69" r="3.4" fill="#231f1e"/>
+                                    <path d="M81 73 Q90 70 99 73" fill="none" stroke="#2c2624" stroke-width="2" stroke-linecap="round"/>
+                                    <ellipse cx="90" cy="80" rx="9.5" ry="5.5" fill="#231f1e"/>
+                                    <ellipse cx="87.5" cy="78.5" rx="2.6" ry="1.2" fill="rgba(255,255,255,0.45)"/>
+                                    <!-- Signature curved cheek line & tiny sweet smile -->
+                                    <path d="M107 79 C114 85 113 96 105 103" fill="none" stroke="#2c2624" stroke-width="2.1" stroke-linecap="round"/>
+                                    <path d="M84 96 Q90 100 96 95" fill="none" stroke="#2c2624" stroke-width="2.1" stroke-linecap="round"/>
+                                    <!-- Soft rosy blush hint -->
+                                    <ellipse cx="64" cy="83" rx="6.5" ry="4" fill="rgba(222, 118, 138, 0.28)"/>
+                                    <ellipse cx="116" cy="83" rx="6.5" ry="4" fill="rgba(222, 118, 138, 0.28)"/>
+
+                                    <!-- Cute chubby bear feet toe-lines -->
+                                    <path d="M47 251 L48 242 M57 253 L58 243" stroke="#2c2624" stroke-width="2.2" stroke-linecap="round"/>
+                                    <path d="M123 253 L122 243 M133 251 L132 242" stroke="#2c2624" stroke-width="2.2" stroke-linecap="round"/>
+                                </svg>
+
+                                <!-- 4-Heart Watercolor Zigzag Accordion Paper Banner held by Ice Bear! -->
+                                <div class="accordion-garland" id="accordionGarland">
+                                    <div class="acc-heart" id="accHeart0">
+                                        <svg viewBox="0 0 86 80" aria-hidden="true">
+                                            <path d="M43 73 C10 50 4 24 19 11 C31 2 41 11 43 20 C45 11 55 2 67 11 C82 24 76 50 43 73 Z" fill="#f2c4ce" stroke="#a63c54" stroke-width="1.5"/>
+                                            <path d="M43 70 C15 49 10 26 22 14 C31 7 40 14 43 22 C46 14 55 7 64 14 C76 26 71 49 43 70 Z" fill="rgba(255,244,246,0.45)"/>
+                                            <circle cx="24" cy="22" r="2.2" fill="#9c1c35"/><circle cx="64" cy="24" r="1.8" fill="#9c1c35"/><circle cx="44" cy="60" r="1.7" fill="#9c1c35"/>
+                                            <text x="43" y="42" text-anchor="middle" dominant-baseline="central" font-family="'Amiri', serif" font-weight="700" font-size="16" fill="#3a060f">كل سنة</text>
+                                        </svg>
+                                    </div>
+                                    <div class="acc-heart" id="accHeart1">
+                                        <svg viewBox="0 0 86 80" aria-hidden="true">
+                                            <path d="M43 73 C10 50 4 24 19 11 C31 2 41 11 43 20 C45 11 55 2 67 11 C82 24 76 50 43 73 Z" fill="#ebb2bf" stroke="#a63c54" stroke-width="1.5"/>
+                                            <path d="M43 70 C15 49 10 26 22 14 C31 7 40 14 43 22 C46 14 55 7 64 14 C76 26 71 49 43 70 Z" fill="rgba(255,244,246,0.38)"/>
+                                            <circle cx="22" cy="26" r="1.9" fill="#9c1c35"/><circle cx="62" cy="21" r="2.1" fill="#9c1c35"/><circle cx="43" cy="61" r="1.7" fill="#9c1c35"/>
+                                            <text x="43" y="42" text-anchor="middle" dominant-baseline="central" font-family="'Amiri', serif" font-weight="700" font-size="17" fill="#3a060f">وانتي</text>
+                                        </svg>
+                                    </div>
+                                    <div class="acc-heart" id="accHeart2">
+                                        <svg viewBox="0 0 86 80" aria-hidden="true">
+                                            <path d="M43 73 C10 50 4 24 19 11 C31 2 41 11 43 20 C45 11 55 2 67 11 C82 24 76 50 43 73 Z" fill="#f0bcc8" stroke="#a63c54" stroke-width="1.5"/>
+                                            <path d="M43 70 C15 49 10 26 22 14 C31 7 40 14 43 22 C46 14 55 7 64 14 C76 26 71 49 43 70 Z" fill="rgba(255,244,246,0.42)"/>
+                                            <circle cx="25" cy="21" r="2.1" fill="#9c1c35"/><circle cx="63" cy="26" r="1.9" fill="#9c1c35"/><circle cx="43" cy="61" r="1.7" fill="#9c1c35"/>
+                                            <text x="43" y="42" text-anchor="middle" dominant-baseline="central" font-family="'Amiri', serif" font-weight="700" font-size="17.5" fill="#3a060f">طيبة</text>
+                                        </svg>
+                                    </div>
+                                    <div class="acc-heart" id="accHeart3">
+                                        <svg viewBox="0 0 86 80" aria-hidden="true">
+                                            <path d="M43 73 C10 50 4 24 19 11 C31 2 41 11 43 20 C45 11 55 2 67 11 C82 24 76 50 43 73 Z" fill="#e8a7b6" stroke="#a63c54" stroke-width="1.5"/>
+                                            <path d="M43 70 C15 49 10 26 22 14 C31 7 40 14 43 22 C46 14 55 7 64 14 C76 26 71 49 43 70 Z" fill="rgba(255,244,246,0.38)"/>
+                                            <circle cx="23" cy="24" r="1.9" fill="#9c1c35"/><circle cx="62" cy="22" r="2.2" fill="#9c1c35"/><circle cx="43" cy="60" r="1.8" fill="#9c1c35"/>
+                                            <text x="43" y="42" text-anchor="middle" dominant-baseline="central" font-family="'Amiri', serif" font-weight="700" font-size="14.5" fill="#3a060f">يا بسبوسة</text>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="origami-hint" id="origamiHint">↑ امسكي الورقة واسحبي لأعلى لفتح الكارت</div>
+
+                <!-- Synchronized Surprise Birthday Message Revealed with Card Opening -->
+                <div class="origami-message-reveal" id="origamiMessageReveal" aria-live="polite">
+                    <p class="origami-msg-main">كل سنة وانتي طيبة يا بسبوسة ♥🥳</p>
+                    <p class="origami-msg-sub">يا رب تكون سنة جميلة عليكي، مليانة فرحة وضحك وذكريات متتنسيش.</p>
+                </div>
             </div>
 
             <button class="unlock-btn" id="openLetterBtn" type="button" onclick="showBirthdayMessage()">دوسي هنا</button>
@@ -4679,6 +5341,295 @@
                 }
             }
         });
+
+        /* ==================== INTERACTIVE 3D HANDMADE ORIGAMI ICE BEAR POP-UP CARD CONTROLLER ==================== */
+        (function initOrigamiPopupCard() {
+            const stage = document.getElementById('origamiStage');
+            const card3d = document.getElementById('origamiCard3d');
+            const flap = document.getElementById('origamiFlap');
+            const deskShadow = document.getElementById('origamiDeskShadow');
+            const foldShadow = document.getElementById('origamiFoldShadow');
+            const archHearts = document.getElementById('origamiArchHearts');
+            const popupLayer = document.getElementById('origamiPopupLayer');
+            const bearRig = document.getElementById('origamiBearRig');
+            const bearShadow = document.getElementById('origamiBearShadow');
+            const armL = document.getElementById('iceBearArmL');
+            const armR = document.getElementById('iceBearArmR');
+            const garland = document.getElementById('accordionGarland');
+            const hearts = [
+                document.getElementById('accHeart0'),
+                document.getElementById('accHeart1'),
+                document.getElementById('accHeart2'),
+                document.getElementById('accHeart3')
+            ];
+            const hint = document.getElementById('origamiHint');
+            const msgReveal = document.getElementById('origamiMessageReveal');
+
+            if (!stage || !flap || !popupLayer || !bearRig) return;
+
+            let progress = 0; // 0 = completely closed, 1 = completely open with 3D Ice Bear popped out!
+            let animRaf = null;
+            let dragging = false;
+            let activePointerId = null;
+            let startY = 0;
+            let startProgress = 0;
+            let lastY = 0;
+            let lastTime = 0;
+            let velocity = 0;
+            let movedPx = 0;
+            let celebratedOnce = false;
+            let lastSoundStep = 0;
+
+            function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+            function easeOutCubic(t) { const x = clamp01(t); return 1 - Math.pow(1 - x, 3); }
+
+            // Subtle procedural cotton-paper rustle SFX when folding/unfolding
+            function playPaperRustle(intensity) {
+                try {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (!AC) return;
+                    const ac = new AC();
+                    const dur = 0.14;
+                    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+                    const ch = buf.getChannelData(0);
+                    for (let i = 0; i < ch.length; i++) {
+                        const env = Math.sin((i / ch.length) * Math.PI);
+                        ch[i] = (Math.random() * 2 - 1) * env;
+                    }
+                    const src = ac.createBufferSource();
+                    src.buffer = buf;
+                    const flt = ac.createBiquadFilter();
+                    flt.type = 'bandpass';
+                    flt.frequency.value = 1850;
+                    flt.Q.value = 1.4;
+                    const g = ac.createGain();
+                    g.gain.value = Math.min(0.09, 0.035 + intensity * 0.05);
+                    src.connect(flt); flt.connect(g); g.connect(ac.destination);
+                    src.start();
+                    setTimeout(() => { try { ac.close(); } catch (_) {} }, 220);
+                } catch (_) {}
+            }
+
+            function render(p) {
+                progress = clamp01(p);
+
+                // 1) Center card gracefully vertically in stage: when closed (p=0) lift gently so it's centered;
+                //    when open (p=1) sit naturally at y=0 showing full 2*H vertical handmade card!
+                const cardH = flap.offsetHeight || 176;
+                const shiftY = -(1 - progress) * (cardH * 0.44);
+                const cardTilt = Math.sin(progress * Math.PI) * 6;
+                if (card3d) {
+                    card3d.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) rotateX(${cardTilt.toFixed(2)}deg)`;
+                }
+
+                // 2) Rotating top flap: 0deg (flat shut) -> 180deg (fully flat upward so Ice Bear pops cleanly in front!)
+                const flapAngle = progress * 180;
+                flap.style.transform = `rotateX(${flapAngle.toFixed(2)}deg)`;
+                flap.style.zIndex = progress > 0.44 ? '5' : '12';
+
+                // 3) Dynamic paper shadows (soft desk shadow grows upward as card unfolds; crease shadow peaks at 90deg!)
+                if (deskShadow) {
+                    const shH = cardH * (1 + progress * 0.96);
+                    const shTop = cardH * (1 - progress * 0.96);
+                    deskShadow.style.top = `${shTop.toFixed(1)}px`;
+                    deskShadow.style.height = `${shH.toFixed(1)}px`;
+                    deskShadow.style.opacity = (0.72 + progress * 0.25).toFixed(2);
+                }
+                if (foldShadow) {
+                    foldShadow.style.opacity = (Math.sin(progress * Math.PI) * 0.58).toFixed(3);
+                }
+
+                // 4) Inside top arch of 7 painted watercolor hearts blooming into view (p: 0.48 -> 1.0)
+                if (archHearts) {
+                    const hp = easeOutCubic((progress - 0.46) / 0.54);
+                    archHearts.style.opacity = hp.toFixed(3);
+                    archHearts.style.transform = `translateX(-50%) scale(${(0.74 + hp * 0.26).toFixed(3)}) translateY(${((1 - hp) * 10).toFixed(1)}px)`;
+                }
+
+                // 5) 3D Pop-Up Ice Bear + Hinged Arms + 4-Heart Accordion Garland!
+                //    Strictly hidden while closed (p <= 0.12) so NOTHING leaks through the closed cover!
+                if (progress <= 0.12) {
+                    popupLayer.style.opacity = '0';
+                    popupLayer.style.visibility = 'hidden';
+                    popupLayer.style.zIndex = '4';
+                    popupLayer.style.transform = 'translateX(-50%) translateZ(0px)';
+                } else {
+                    const pop = easeOutCubic((progress - 0.16) / 0.84);
+                    const vis = clamp01((progress - 0.12) / 0.22);
+                    popupLayer.style.visibility = 'visible';
+                    popupLayer.style.opacity = vis.toFixed(3);
+                    // Lift popup layer cleanly in +Z well in front of BOTH top & bottom paper halves once flap passes 72deg!
+                    const layerZ = progress > 0.42 ? (14 + pop * 34) : 2;
+                    popupLayer.style.zIndex = progress > 0.42 ? '30' : '6';
+                    popupLayer.style.transform = `translateX(-50%) translateZ(${layerZ.toFixed(1)}px)`;
+
+                    const standTilt = (1 - pop) * 56;
+                    const sc = 0.80 + pop * 0.20;
+                    bearRig.style.transform = `translate3d(0, ${((1 - pop) * 24).toFixed(1)}px, 0px) rotateX(${standTilt.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+
+                    if (bearShadow) {
+                        bearShadow.style.opacity = (pop * 0.92).toFixed(3);
+                        bearShadow.style.transform = `translateX(-50%) translateZ(-8px) translateY(${(pop * 7).toFixed(1)}px) scale(${(0.88 + pop * 0.14).toFixed(3)})`;
+                    }
+
+                    // Outstretched Ice Bear arms unfold outward from folded-inward (+/-82deg) -> open wide (0deg)!
+                    const armOpen = easeOutCubic((progress - 0.28) / 0.70);
+                    const armDeg = (1 - armOpen) * 82;
+                    if (armL) armL.style.transform = `rotateY(${armDeg.toFixed(1)}deg)`;
+                    if (armR) armR.style.transform = `rotateY(${(-armDeg).toFixed(1)}deg)`;
+
+                    // 4-Heart Zigzag Accordion Garland unfolds smoothly in 3D pleats across Ice Bear's open paws!
+                    const accOpen = easeOutCubic((progress - 0.34) / 0.66);
+                    const pleatDeg = (1 - accOpen) * 78 + accOpen * 5;
+                    const spreadX = 0.24 + accOpen * 0.76;
+                    const accZ = 6 + accOpen * 22;
+                    if (garland) {
+                        garland.style.transform = `translateX(-50%) translate3d(0, ${((1 - accOpen) * 14).toFixed(1)}px, ${accZ.toFixed(1)}px) scaleX(${spreadX.toFixed(3)})`;
+                        garland.style.opacity = clamp01((progress - 0.28) / 0.24).toFixed(3);
+                    }
+                    hearts.forEach((hEl, idx) => {
+                        if (!hEl) return;
+                        const sign = idx % 2 === 0 ? 1 : -1;
+                        const tiltZ = sign * (1 - accOpen) * 6 + (idx === 0 ? -4 : idx === 3 ? 4 : 0) * accOpen;
+                        hEl.style.transform = `rotateY(${(sign * pleatDeg).toFixed(1)}deg) rotateZ(${tiltZ.toFixed(1)}deg)`;
+                    });
+                }
+
+                // 6) Synchronized Surprise Birthday Message & State Classes
+                const isOpen = progress >= 0.88;
+                stage.classList.toggle('is-open', isOpen);
+                if (msgReveal) {
+                    msgReveal.classList.toggle('is-revealed', progress >= 0.76);
+                }
+                if (hint) {
+                    hint.textContent = isOpen
+                        ? '↓ اسحبي الكارت لأسفل لإغلاقه مرة أخرى'
+                        : '↑ امسكي الورقة واسحبي لأعلى لفتح الكارت';
+                }
+
+                if (isOpen && !celebratedOnce) {
+                    celebratedOnce = true;
+                    if (typeof confetti === 'function') {
+                        confetti({
+                            particleCount: 95,
+                            spread: 74,
+                            origin: { y: 0.62 },
+                            colors: ['#6e0a16', '#d45d75', '#c99a52', '#fff7ee']
+                        });
+                    }
+                }
+            }
+
+            function animateTo(target) {
+                if (animRaf !== null) { cancelAnimationFrame(animRaf); animRaf = null; }
+                const from = progress;
+                const dist = Math.abs(target - from);
+                if (dist < 0.005) { render(target); return; }
+                const duration = Math.max(240, Math.min(560, dist * 580));
+                const t0 = performance.now();
+                playPaperRustle(dist);
+
+                function step(now) {
+                    const u = clamp01((now - t0) / duration);
+                    // Smooth spring-like cubic ease-out
+                    const eased = 1 - Math.pow(1 - u, 3);
+                    render(from + (target - from) * eased);
+                    if (u < 1) {
+                        animRaf = requestAnimationFrame(step);
+                    } else {
+                        animRaf = null;
+                        render(target);
+                    }
+                }
+                animRaf = requestAnimationFrame(step);
+            }
+
+            function onPointerDown(e) {
+                if (e.button !== undefined && e.button !== 0) return;
+                if (animRaf !== null) { cancelAnimationFrame(animRaf); animRaf = null; }
+                dragging = true;
+                activePointerId = e.pointerId;
+                startY = e.clientY;
+                lastY = e.clientY;
+                lastTime = performance.now();
+                velocity = 0;
+                movedPx = 0;
+                startProgress = progress;
+                stage.classList.add('is-dragging');
+                try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+
+            function onPointerMove(e) {
+                if (!dragging || e.pointerId !== activePointerId) return;
+                const now = performance.now();
+                const dt = Math.max(8, now - lastTime);
+                const dyStep = e.clientY - lastY;
+                velocity = dyStep / dt; // negative = flicking UP (open), positive = flicking DOWN (close)
+                lastY = e.clientY;
+                lastTime = now;
+
+                const totalDeltaY = startY - e.clientY; // positive when dragging UP!
+                movedPx = Math.max(movedPx, Math.abs(totalDeltaY));
+                const dragSpan = Math.max(150, (flap.offsetHeight || 176) * 1.12);
+                const nextP = clamp01(startProgress + totalDeltaY / dragSpan);
+
+                // Subtle paper rustle feedback when crossing 30% / 70%
+                const stepBucket = Math.floor(nextP * 3);
+                if (stepBucket !== lastSoundStep) {
+                    lastSoundStep = stepBucket;
+                    playPaperRustle(0.35);
+                }
+
+                render(nextP);
+            }
+
+            function onPointerEnd(e) {
+                if (!dragging || e.pointerId !== activePointerId) return;
+                dragging = false;
+                activePointerId = null;
+                stage.classList.remove('is-dragging');
+                try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+
+                // Gentle tap fallback toggles smoothly open/closed; drag uses real position + flick velocity!
+                if (movedPx < 8) {
+                    animateTo(startProgress < 0.5 ? 1 : 0);
+                    return;
+                }
+
+                let target;
+                if (velocity < -0.32) {
+                    target = 1; // Fast upward flick -> open!
+                } else if (velocity > 0.32) {
+                    target = 0; // Fast downward flick -> close!
+                } else if (startProgress < 0.5) {
+                    target = progress > 0.34 ? 1 : 0;
+                } else {
+                    target = progress < 0.66 ? 0 : 1;
+                }
+                animateTo(target);
+            }
+
+            stage.addEventListener('pointerdown', onPointerDown);
+            stage.addEventListener('pointermove', onPointerMove);
+            stage.addEventListener('pointerup', onPointerEnd);
+            stage.addEventListener('pointercancel', onPointerEnd);
+
+            // Expose helper so automated verification or keyboard accessibility can inspect/animate smoothly
+            window.setOrigamiCardProgress = (p) => render(p);
+            window.animateOrigamiCard = (target) => animateTo(target);
+
+            // Initialize strictly closed (0% open — nothing inside visible!)
+            render(0);
+
+            // Smoothly fade the fixed top garland out of the way when scrolling down #p3 (reappears at scroll top!)
+            const p3ScrollEl = document.getElementById('p3');
+            const topGarland = document.getElementById('top-lights');
+            if (p3ScrollEl && topGarland) {
+                p3ScrollEl.addEventListener('scroll', () => {
+                    topGarland.classList.toggle('is-scrolled', p3ScrollEl.scrollTop > 36);
+                }, { passive: true });
+            }
+        })();
     </script>
 </body>
 </html>

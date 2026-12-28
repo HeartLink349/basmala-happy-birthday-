@@ -75,13 +75,13 @@
             opacity: 0.82;
         }
 
-        /* Festive HAPPY BIRTHDAY Balloon & Swallowtail Banner + Satin Bows (100% GPU-composited) */
+        /* Festive HAPPY BIRTHDAY Balloon & Swallowtail Banner (full-width PC & Mobile, 100% GPU-composited) */
         .lights {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
-            height: 146px;
+            height: 120px;
             z-index: 12;
             pointer-events: none;
             overflow: visible;
@@ -836,11 +836,11 @@
         /* ==================== RESPONSIVE TABLET & DESKTOP (PC) LAYOUT ==================== */
         @media (min-width: 768px) {
             .lights {
-                height: 196px;
+                height: 192px;
             }
 
             #p1.page {
-                padding-top: 124px;
+                padding-top: 144px;
             }
 
             #p1.page,
@@ -877,7 +877,7 @@
                 width: min(92vw, 860px);
                 max-width: 860px;
                 height: 92vh;
-                padding-top: 168px;
+                padding-top: 186px;
             }
 
             .birthday-shell {
@@ -998,7 +998,7 @@
         </div>
     </section>
 
-    <section id="p3" class="page birthday-page" style="overflow-y: auto; padding-top: 132px;">
+    <section id="p3" class="page birthday-page" style="overflow-y: auto; padding-top: 118px;">
         <div class="birthday-shell">
             <h2 class="birthday-title">🙈❤️عمر الكتكوته</h2>
 
@@ -1056,7 +1056,7 @@
         const birthdaySong = document.getElementById('birthdaySong');
         const birthdayMusicIcon = document.getElementById('birthdayMusicIcon');
 
-        // Festive HAPPY BIRTHDAY Swallowtail Pennant Banner + Glossy 3-Balloon Bouquets + Satin Bows (harmonized burgundy & gold!)
+        // Full-Width Festive HAPPY BIRTHDAY Swallowtail Pennant Banner + Glossy 3-Balloon Bouquets (harmonized burgundy & gold!)
         (function initBirthdayBunting() {
             const container = document.getElementById('top-lights');
             if (!container) return;
@@ -1064,18 +1064,15 @@
             function renderBunting() {
                 const vw = Math.max(320, window.innerWidth || 390);
                 const isWide = vw >= 768;
-                const svgH = isWide ? 196 : 146;
-                const bannerW = isWide ? Math.min(vw - 32, 760) : vw;
-                const bx0 = (vw - bannerW) * 0.5;
-                const bx1 = bx0 + bannerW;
-                const cx = vw * 0.5;
+                const dScale = isWide ? Math.min(1.28, Math.max(0.92, vw / 1120)) : 0.60;
+                const svgH = isWide ? 192 : 120;
 
-                // Left & right glossy 3-balloon cluster centers (clean clearance from top edge & outer letters!)
-                const bOffset = isWide ? 56 : 34;
-                const leftKnotX = bx0 + bOffset;
-                const rightKnotX = bx1 - bOffset;
-                const knotY = isWide ? 56 : 38;
-                const bScale = isWide ? 0.96 : 0.60;
+                // True full-screen edge-to-edge span on BOTH Desktop PC & Mobile!
+                const bOffset = isWide ? Math.round(70 * dScale) : 34;
+                const leftKnotX = bOffset;
+                const rightKnotX = vw - bOffset;
+                const knotY = isWide ? Math.round(54 * dScale) : 38;
+                const bScale = isWide ? (1.02 * dScale) : 0.60;
 
                 const defs = `
                     <defs>
@@ -1102,30 +1099,25 @@
                             <stop offset="78%" stop-color="#c9a590"/>
                             <stop offset="100%" stop-color="#a17b68"/>
                         </radialGradient>
-                        <linearGradient id="bBowSatin" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#b5243b"/>
-                            <stop offset="50%" stop-color="#7c0d1e"/>
-                            <stop offset="100%" stop-color="#4d050e"/>
-                        </linearGradient>
                         <filter id="bSoftShadow" x="-25%" y="-25%" width="150%" height="150%">
                             <feDropShadow dx="1.5" dy="4" stdDeviation="3.5" flood-color="#3a080f" flood-opacity="0.22"/>
                         </filter>
                     </defs>`;
 
-                // Helper: Classic Swallowtail ('V'-notched bottom) Pennant Row along a Quadratic Bezier arch
+                // Helper: Classic Swallowtail ('V'-notched bottom) Pennant Row spanning full width along Quadratic Bezier arch
                 function buildSwallowtailRow(word, xStart, xEnd, yStart, yMidDip, cardW, cardH, fontSize, startIdx) {
                     const xm = (xStart + xEnd) * 0.5;
-                    const yCtrl = 2 * yMidDip - yStart; // Exact control point so midpoint at t=0.5 hits yMidDip!
+                    const yCtrl = 2 * yMidDip - yStart;
                     const notch = cardH * 0.24;
                     const hw = cardW * 0.5;
 
                     let cordSvg = `
                         <path d="M ${xStart.toFixed(1)} ${yStart.toFixed(1)} Q ${xm.toFixed(1)} ${yCtrl.toFixed(1)} ${xEnd.toFixed(1)} ${yStart.toFixed(1)}"
-                              fill="none" stroke="rgba(96, 52, 34, 0.65)" stroke-width="${isWide ? 1.8 : 1.4}" stroke-linecap="round"/>`;
+                              fill="none" stroke="rgba(96, 52, 34, 0.68)" stroke-width="${isWide ? 2.1 : 1.4}" stroke-linecap="round"/>`;
 
                     let cardsSvg = '';
                     const n = word.length;
-                    const padT = n <= 5 ? 0.15 : 0.10;
+                    const padT = n <= 5 ? (isWide ? 0.16 : 0.15) : (isWide ? 0.085 : 0.10);
                     for (let i = 0; i < n; i++) {
                         const t = padT + (i / (n - 1)) * (1 - 2 * padT);
                         const mt = 1 - t;
@@ -1140,16 +1132,15 @@
                         const swayDelay = (-(idx * 0.35) % 3.2).toFixed(2);
                         const textY = (cardH - notch) * 0.54;
 
-                        // Swallowtail notched-bottom pennant card + fine gold inner contour + string holes + metallic gold foil serif letter!
                         cardsSvg += `
                             <g transform="translate(${px.toFixed(1)},${py.toFixed(1)}) rotate(${deg.toFixed(1)})">
                                 <g class="bunting-flag" style="--sway-dur:${swayDur}s;--sway-delay:${swayDelay}s">
                                     <polygon points="${(-hw).toFixed(1)},0 ${hw.toFixed(1)},0 ${hw.toFixed(1)},${cardH.toFixed(1)} 0,${(cardH - notch).toFixed(1)} ${(-hw).toFixed(1)},${cardH.toFixed(1)}"
-                                             fill="url(#bCardGrad)" stroke="#3c040a" stroke-width="0.9" stroke-linejoin="round" filter="url(#bSoftShadow)"/>
-                                    <polygon points="${(-hw + 2.4).toFixed(1)},2.4 ${(hw - 2.4).toFixed(1)},2.4 ${(hw - 2.4).toFixed(1)},${(cardH - 3.6).toFixed(1)} 0,${(cardH - notch - 2.6).toFixed(1)} ${(-hw + 2.4).toFixed(1)},${(cardH - 3.6).toFixed(1)}"
-                                             fill="none" stroke="rgba(242, 210, 142, 0.34)" stroke-width="0.75"/>
-                                    <circle cx="${(-hw + 4.2).toFixed(1)}" cy="4.2" r="1.45" fill="#e6d3c1"/>
-                                    <circle cx="${(hw - 4.2).toFixed(1)}" cy="4.2" r="1.45" fill="#e6d3c1"/>
+                                             fill="url(#bCardGrad)" stroke="#3c040a" stroke-width="0.95" stroke-linejoin="round" filter="url(#bSoftShadow)"/>
+                                    <polygon points="${(-hw + 2.8).toFixed(1)},2.8 ${(hw - 2.8).toFixed(1)},2.8 ${(hw - 2.8).toFixed(1)},${(cardH - 4.0).toFixed(1)} 0,${(cardH - notch - 3.0).toFixed(1)} ${(-hw + 2.8).toFixed(1)},${(cardH - 4.0).toFixed(1)}"
+                                             fill="none" stroke="rgba(242, 210, 142, 0.36)" stroke-width="0.85"/>
+                                    <circle cx="${(-hw + 5.0).toFixed(1)}" cy="5.0" r="${isWide ? 1.8 : 1.45}" fill="#e6d3c1"/>
+                                    <circle cx="${(hw - 5.0).toFixed(1)}" cy="5.0" r="${isWide ? 1.8 : 1.45}" fill="#e6d3c1"/>
                                     <text x="0" y="${textY.toFixed(1)}" text-anchor="middle" dominant-baseline="central"
                                           direction="ltr" unicode-bidi="bidi-override"
                                           font-family="'Playfair Display', 'Amiri', serif" font-weight="700" font-size="${fontSize}px"
@@ -1160,9 +1151,8 @@
                     return cordSvg + cardsSvg;
                 }
 
-                // Helper: Glossy 3D Pearlized 3-Balloon Clover Bouquet (matches photo's left & right balloon clusters!)
+                // Helper: Glossy 3D Pearlized 3-Balloon Clover Bouquet at screen corners
                 function buildBalloonCluster(kx, ky, side, sc, bobDelay) {
-                    // 3 plump balloons fanned around shared knot: upper-outer, lower-outer, lower-inner
                     const balloons = side < 0
                         ? [
                             { ang: -28, grad: 'url(#bBalloonBurg)', rx: 22, ry: 27 },
@@ -1185,69 +1175,38 @@
                                 <circle cx="${(-b.rx * 0.42).toFixed(1)}" cy="${(-b.ry * 1.62).toFixed(1)}" r="2.2" fill="rgba(255,255,255,0.85)"/>
                             </g>`;
                     });
-
-                    // Tiny gathered latex knot at bouquet center
                     items += `<circle cx="0" cy="0" r="4.2" fill="#5e0814" stroke="#3b0409" stroke-width="1"/>`;
-
-                    return `<g transform="translate(${kx.toFixed(1)},${ky.toFixed(1)}) scale(${sc})"><g class="balloon-cluster" style="--bob-delay:${bobDelay}s">${items}</g></g>`;
+                    return `<g transform="translate(${kx.toFixed(1)},${ky.toFixed(1)}) scale(${sc.toFixed(3)})"><g class="balloon-cluster" style="--bob-delay:${bobDelay}s">${items}</g></g>`;
                 }
 
-                // Helper: Glossy Velvet-Burgundy Satin Ribbon Bow (just like the scattered satin bows in reference photo!)
-                function buildSatinBow(x, y, rot, sc) {
-                    return `
-                        <g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot}) scale(${sc})" filter="url(#bSoftShadow)">
-                            <!-- Left & right notched satin tails -->
-                            <path d="M -1,2 L -11,17 L -6.5,14.5 L -4,19 L 1,4 Z" fill="url(#bBowSatin)"/>
-                            <path d="M 1,2 L 11,17 L 6.5,14.5 L 4,19 L -1,4 Z" fill="url(#bBowSatin)"/>
-                            <!-- Puffy left & right satin bow loops -->
-                            <path d="M 0,0 C -8,-10 -19,-6 -16,2 C -14,8 -5,6 0,2 Z" fill="url(#bBowSatin)" stroke="#47050c" stroke-width="0.6"/>
-                            <path d="M 0,0 C 8,-10 19,-6 16,2 C 14,8 5,6 0,2 Z" fill="url(#bBowSatin)" stroke="#47050c" stroke-width="0.6"/>
-                            <!-- Soft silk highlight streaks on loops -->
-                            <path d="M -4,-3 C -9,-5 -13,-3 -12,0" fill="none" stroke="rgba(255,228,234,0.55)" stroke-width="1.3" stroke-linecap="round"/>
-                            <path d="M 4,-3 C 9,-5 13,-3 12,0" fill="none" stroke="rgba(255,228,234,0.55)" stroke-width="1.3" stroke-linecap="round"/>
-                            <!-- Center gathered satin knot -->
-                            <rect x="-3.2" y="-2.6" width="6.4" height="5.8" rx="2.4" fill="#99172b" stroke="#47050c" stroke-width="0.6"/>
-                        </g>`;
-                }
-
-                // Upper row: HAPPY (5 swallowtail cards) + Lower row: BIRTHDAY (8 swallowtail cards) — zero letter/balloon overlap!
+                // Upper row: HAPPY (5 large swallowtail cards) + Lower row: BIRTHDAY (8 large swallowtail cards) across FULL screen width!
                 const happyRow = buildSwallowtailRow(
                     'HAPPY',
-                    leftKnotX + (isWide ? 24 : 15),
-                    rightKnotX - (isWide ? 24 : 15),
-                    isWide ? 18 : 12,
-                    isWide ? 35 : 24,
-                    isWide ? 44 : 28,
-                    isWide ? 50 : 33,
-                    isWide ? 24 : 15.5,
+                    leftKnotX + (isWide ? Math.round(32 * dScale) : 15),
+                    rightKnotX - (isWide ? Math.round(32 * dScale) : 15),
+                    isWide ? 14 : 12,
+                    isWide ? 36 : 24,
+                    isWide ? Math.round(52 * dScale) : 28,
+                    isWide ? Math.round(56 * dScale) : 33,
+                    isWide ? Math.round(28 * dScale) : 15.5,
                     0
                 );
                 const birthdayRow = buildSwallowtailRow(
                     'BIRTHDAY',
-                    leftKnotX + (isWide ? 26 : 16),
-                    rightKnotX - (isWide ? 26 : 16),
-                    isWide ? 76 : 52,
-                    isWide ? 108 : 74,
-                    isWide ? 38 : 24,
-                    isWide ? 45 : 30,
-                    isWide ? 20.5 : 13.5,
+                    leftKnotX + (isWide ? Math.round(32 * dScale) : 16),
+                    rightKnotX - (isWide ? Math.round(32 * dScale) : 16),
+                    isWide ? 68 : 52,
+                    isWide ? 116 : 74,
+                    isWide ? Math.round(46 * dScale) : 24,
+                    isWide ? Math.round(50 * dScale) : 30,
+                    isWide ? Math.round(24 * dScale) : 13.5,
                     5
                 );
-
-                // Scattered glossy satin ribbon bows cleanly framing beneath BIRTHDAY & beside the balloon clusters!
-                const bowSc = isWide ? 1.0 : 0.68;
-                const bows = [
-                    buildSatinBow(bx0 + bannerW * 0.12, isWide ? 142 : 100, -24, bowSc * 0.92),
-                    buildSatinBow(bx0 + bannerW * 0.28, isWide ? 168 : 118, 16, bowSc * 0.90),
-                    buildSatinBow(cx,                   isWide ? 176 : 124, -6, bowSc * 0.98),
-                    buildSatinBow(bx0 + bannerW * 0.72, isWide ? 168 : 118, -18, bowSc * 0.90),
-                    buildSatinBow(bx0 + bannerW * 0.88, isWide ? 142 : 100, 24, bowSc * 0.92)
-                ].join('');
 
                 const leftBalloons = buildBalloonCluster(leftKnotX, knotY, -1, bScale, 0);
                 const rightBalloons = buildBalloonCluster(rightKnotX, knotY, 1, bScale, -1.9);
 
-                container.innerHTML = `<svg class="bunting-svg" viewBox="0 0 ${vw} ${svgH}" preserveAspectRatio="none" aria-hidden="true">${defs}${bows}${happyRow}${birthdayRow}${leftBalloons}${rightBalloons}</svg>`;
+                container.innerHTML = `<svg class="bunting-svg" viewBox="0 0 ${vw} ${svgH}" preserveAspectRatio="none" aria-hidden="true">${defs}${happyRow}${birthdayRow}${leftBalloons}${rightBalloons}</svg>`;
             }
 
             renderBunting();

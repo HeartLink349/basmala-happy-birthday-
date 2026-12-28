@@ -857,8 +857,8 @@
 
         /* ==================== INTERACTIVE HANDMADE 3D ORIGAMI ICE BEAR POP-UP CARD (#p3) ==================== */
         .origami-section {
-            margin: 6px auto 26px;
-            padding: 4px 0 8px;
+            margin: 6px auto 14px;
+            padding: 4px 0 0;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -871,11 +871,10 @@
             --card-h: 176px;
             position: relative;
             width: min(100%, 340px);
-            height: calc(var(--card-h) * 2 + 28px);
+            height: calc(var(--card-h) * 2 + 24px);
             display: flex;
             align-items: flex-start;
             justify-content: center;
-            perspective: 1150px;
             overflow: visible;
             touch-action: pan-y;
         }
@@ -887,13 +886,13 @@
             cursor: grabbing;
         }
 
-        /* 3D card body positioned cleanly so closed card sits balanced in stage and opens smoothly upward */
+        /* Flat stacking container prevents 3D Z-buffer slicing between rotating flap and pop-up Ice Bear! */
         .origami-card-3d {
             position: relative;
             width: var(--card-w);
             height: calc(var(--card-h) * 2);
             margin-top: 8px;
-            transform-style: preserve-3d;
+            transform-style: flat;
             will-change: transform;
         }
 
@@ -904,25 +903,26 @@
             top: var(--card-h);
             width: calc(var(--card-w) + 14px);
             height: var(--card-h);
-            transform: translateX(-50%) translateZ(-8px);
+            transform: translateX(-50%);
             border-radius: 10px;
-            background: rgba(68, 22, 32, 0.17);
+            background: rgba(71, 6, 9, 0.16);
             filter: blur(15px);
             pointer-events: none;
-            will-change: transform, opacity, height;
+            z-index: 1;
+            will-change: top, opacity, height;
         }
 
-        /* Shared textured cotton watercolor paper look + outer handmade blush cardstock border */
+        /* Shared textured cotton parchment paper + harmonized champagne-kraft cardstock border */
         .paper-sheet {
             position: relative;
             width: 100%;
             height: 100%;
             background:
-                radial-gradient(circle at 30% 25%, rgba(255, 254, 250, 0.97), rgba(248, 242, 234, 0.97) 65%, rgba(240, 232, 222, 0.97) 100%);
-            border: 7px solid #e2b3bf;
+                radial-gradient(circle at 30% 25%, rgba(255, 253, 249, 0.98), rgba(248, 240, 230, 0.98) 65%, rgba(239, 228, 214, 0.98) 100%);
+            border: 7px solid #cbb398;
             box-shadow:
-                inset 0 0 0 1px rgba(138, 62, 78, 0.12),
-                inset 0 1px 12px rgba(130, 88, 72, 0.08);
+                inset 0 0 0 1px rgba(110, 10, 22, 0.14),
+                inset 0 1px 12px rgba(120, 82, 54, 0.08);
             overflow: hidden;
         }
 
@@ -942,10 +942,10 @@
             top: var(--card-h);
             width: var(--card-w);
             height: var(--card-h);
-            transform-style: preserve-3d;
             border-radius: 0 0 8px 8px;
             touch-action: none;
             cursor: grab;
+            z-index: 2;
         }
 
         .origami-base-half .paper-sheet {
@@ -960,7 +960,7 @@
             left: 8px;
             right: 8px;
             height: 2px;
-            background: linear-gradient(90deg, transparent, rgba(108, 54, 64, 0.22) 15%, rgba(108, 54, 64, 0.28) 50%, rgba(108, 54, 64, 0.22) 85%, transparent);
+            background: linear-gradient(90deg, transparent, rgba(110, 62, 42, 0.22) 15%, rgba(110, 62, 42, 0.28) 50%, rgba(110, 62, 42, 0.22) 85%, transparent);
             z-index: 4;
             pointer-events: none;
         }
@@ -969,11 +969,20 @@
         .origami-fold-shadow {
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(62, 18, 28, 0.36) 0%, rgba(62, 18, 28, 0.12) 45%, transparent 100%);
+            background: linear-gradient(180deg, rgba(71, 6, 9, 0.30) 0%, rgba(71, 6, 9, 0.10) 45%, transparent 100%);
             opacity: 0;
             pointer-events: none;
             z-index: 3;
             will-change: opacity;
+        }
+
+        /* Isolated 3D perspective stage for rotating cover flap (swaps z-index cleanly at 90deg -> ZERO slicing!) */
+        .origami-flap-stage {
+            position: absolute;
+            inset: 0;
+            perspective: 1150px;
+            pointer-events: none;
+            z-index: 20;
         }
 
         /* Hinged upper flap: starts folded DOWN over bottom half (rotateX 0deg), rotates UP to 180deg! */
@@ -985,30 +994,30 @@
             height: var(--card-h);
             transform-origin: 50% 0%;
             transform-style: preserve-3d;
-            z-index: 12;
+            pointer-events: auto;
             will-change: transform;
             touch-action: none;
             cursor: grab;
         }
 
-        /* Boutique Handmade Folded Cotton-Paper Envelope Exterior (visible when closed, p < 0.5) */
+        /* Boutique Handmade Folded Parchment Envelope Exterior (harmonized Cream + Burgundy + Gold!) */
         .origami-cover-front {
             position: absolute;
             inset: 0;
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
-            transform: translateZ(2px);
+            transform: translateZ(1px);
             border-radius: 8px;
             background:
-                radial-gradient(circle at 50% 24%, #fffefb 0%, #faf2e8 62%, #f1e4d6 100%);
-            border: 7px solid #e2b3bf;
+                radial-gradient(circle at 50% 24%, #fffefd 0%, #f8efe4 62%, #eee0cf 100%);
+            border: 7px solid #cbb398;
             box-shadow:
-                0 2px 0 #d39fae,
-                0 4px 0 #f7f0e8,
-                0 5px 0 #c997a6,
-                0 16px 32px rgba(68, 16, 28, 0.16),
-                inset 0 0 0 1px rgba(146, 74, 88, 0.16),
-                inset 0 1px 14px rgba(154, 108, 92, 0.08);
+                0 2px 0 #b99e80,
+                0 4px 0 #faf3ea,
+                0 5px 0 #ab8f71,
+                0 16px 32px rgba(71, 6, 9, 0.16),
+                inset 0 0 0 1px rgba(110, 10, 22, 0.16),
+                inset 0 1px 14px rgba(154, 108, 72, 0.08);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1027,7 +1036,7 @@
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='4'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.52  0 0 0 0 0.39  0 0 0 0 0.32  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
         }
 
-        /* Crisp SVG folded envelope flap creases, botanical sprigs & scalloped burgundy wax seal */
+        /* Crisp SVG folded envelope flap creases, antique-gold botanical sprigs & scalloped burgundy wax seal */
         .origami-envelope-art {
             position: absolute;
             inset: 0;
@@ -1053,7 +1062,7 @@
             font-weight: 700;
             font-size: 1.08rem;
             letter-spacing: 0.03em;
-            color: #5b0d1b;
+            color: var(--burgundy-deep);
             line-height: 1.2;
         }
 
@@ -1062,25 +1071,25 @@
             font-family: 'Amiri', serif;
             font-size: 0.78rem;
             font-weight: 700;
-            color: #82575e;
+            color: var(--ink-muted);
             line-height: 1.25;
         }
 
-        /* Organic die-cut curved blush craft-paper pull-tongue tucked cleanly at bottom lip */
+        /* Organic die-cut curved champagne-parchment pull-tongue tucked cleanly at bottom lip */
         .origami-pull-tab {
             position: absolute;
             left: 50%;
             bottom: -31px;
-            transform: translateX(-50%) translateZ(2.5px);
+            transform: translateX(-50%) translateZ(2px);
             padding: 5px 16px 6px;
             border-radius: 0 0 18px 18px;
-            background: linear-gradient(180deg, #ecd0d8 0%, #e1b2bf 100%);
-            border: 1px solid rgba(138, 62, 78, 0.28);
-            border-top: 1px dashed rgba(110, 22, 40, 0.26);
+            background: linear-gradient(180deg, #f3e6d6 0%, #dfc9ae 100%);
+            border: 1px solid rgba(110, 10, 22, 0.28);
+            border-top: 1px dashed rgba(110, 10, 22, 0.26);
             box-shadow:
-                0 7px 15px rgba(68, 16, 28, 0.14),
-                inset 0 1px 0 rgba(255, 250, 252, 0.65);
-            color: #550a17;
+                0 7px 15px rgba(71, 6, 9, 0.14),
+                inset 0 1px 0 rgba(255, 252, 246, 0.72);
+            color: var(--burgundy-deep);
             font-family: 'Cairo', sans-serif;
             font-size: 0.73rem;
             font-weight: 800;
@@ -1103,8 +1112,8 @@
         }
 
         .origami-pull-tab.is-nudge-hint {
-            box-shadow: 0 0 0 4px rgba(168, 42, 68, 0.16), 0 8px 18px rgba(68, 16, 28, 0.2);
-            background: linear-gradient(180deg, #f3dae1 0%, #e6b8c4 100%);
+            box-shadow: 0 0 0 4px rgba(110, 10, 22, 0.15), 0 8px 18px rgba(71, 6, 9, 0.2);
+            background: linear-gradient(180deg, #f8eee2 0%, #e6d1b8 100%);
         }
 
         .origami-stage-wrap.is-open .origami-pull-tab,
@@ -1113,8 +1122,8 @@
         }
 
         @keyframes tabNudge {
-            0%, 100% { transform: translateX(-50%) translateZ(2.5px) translateY(0); }
-            50%      { transform: translateX(-50%) translateZ(2.5px) translateY(-2.5px); }
+            0%, 100% { transform: translateX(-50%) translateZ(2px) translateY(0); }
+            50%      { transform: translateX(-50%) translateZ(2px) translateY(-2.5px); }
         }
 
         .origami-pull-tab-back {
@@ -1127,7 +1136,7 @@
             inset: 0;
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
-            transform: rotateX(180deg) translateZ(-2px);
+            transform: rotateX(180deg) translateZ(1px);
             border-radius: 8px 8px 0 0;
             overflow: visible;
         }
@@ -1137,7 +1146,7 @@
             border-radius: 8px 8px 0 0;
         }
 
-        /* 7 hand-painted watercolor hearts arching above Ice Bear's head (exact reference layout!) */
+        /* 7 hand-painted velvet-burgundy watercolor hearts arching above Ice Bear's head */
         .origami-arch-hearts {
             position: absolute;
             top: 12px;
@@ -1165,20 +1174,20 @@
             100% { transform: translateY(-3.5px) scale(1.06); }
         }
 
-        /* 3D Pop-Up Layer: Ice Bear + Outstretched Hinged Paws + 4-Heart Accordion Garland! */
+        /* Independent 3D Pop-Up Layer: Ice Bear + Outstretched Hinged Paws + Connected 4-Heart Accordion Garland! */
         .origami-popup-layer {
             position: absolute;
             left: 50%;
             top: calc(var(--card-h) - 104px);
-            width: calc(var(--card-w) + 96px);
+            width: calc(var(--card-w) + 116px);
             height: 274px;
             transform: translateX(-50%);
-            transform-style: preserve-3d;
+            perspective: 1150px;
             pointer-events: none;
-            z-index: 16;
+            z-index: 12;
             opacity: 0;
             visibility: hidden;
-            will-change: transform, opacity;
+            will-change: transform, opacity, clip-path;
         }
 
         .origami-bear-rig {
@@ -1186,7 +1195,7 @@
             width: 100%;
             height: 100%;
             transform-style: preserve-3d;
-            transform-origin: 50% 56%;
+            transform-origin: 50% 82%;
             will-change: transform;
         }
 
@@ -1197,9 +1206,9 @@
             top: 22px;
             width: 158px;
             height: 236px;
-            transform: translateX(-50%) translateZ(-6px);
+            transform: translateX(-50%);
             border-radius: 44% 44% 26% 26%;
-            background: radial-gradient(ellipse at center, rgba(64, 18, 26, 0.24) 0%, rgba(64, 18, 26, 0.08) 62%, transparent 80%);
+            background: radial-gradient(ellipse at center, rgba(71, 6, 9, 0.20) 0%, rgba(71, 6, 9, 0.07) 62%, transparent 80%);
             filter: blur(8px);
             opacity: 0;
             will-change: opacity, transform;
@@ -1238,28 +1247,29 @@
             transform-origin: 4% 50%;
         }
 
-        /* 4-Heart Accordion Paper Garland held across Ice Bear's paws (natural RTL order: كل سنة -> وانتي -> طيبة -> يا بسبوسة!) */
+        /* Seamlessly Connected 4-Heart Accordion Paper Chain held across Ice Bear's paws (RTL: كل سنة — وانتي — طيبة — يا بسبوسة!) */
         .accordion-garland {
             position: absolute;
             left: 50%;
-            top: 95px;
-            width: 288px;
-            height: 76px;
+            top: 96px;
+            width: auto;
+            height: 74px;
             transform: translateX(-50%);
-            display: flex;
+            display: inline-flex;
             flex-direction: row;
             align-items: center;
             justify-content: center;
+            gap: 0;
             transform-style: preserve-3d;
-            will-change: transform;
-            filter: drop-shadow(0 7px 11px rgba(68, 12, 24, 0.18));
+            will-change: transform, opacity;
+            filter: drop-shadow(0 7px 11px rgba(71, 6, 9, 0.18));
         }
 
         .acc-heart {
             position: relative;
-            width: 74px;
+            width: 75px;
             height: 70px;
-            margin: 0 -3px;
+            margin: 0 -4px;
             transform-style: preserve-3d;
             will-change: transform;
             flex: 0 0 auto;
@@ -1272,7 +1282,7 @@
             overflow: visible;
         }
 
-        /* Delicate matching blush craft-paper top lip visible ONLY when open so user can drag DOWN to close */
+        /* Delicate matching champagne-parchment top lip visible ONLY when open so user can drag DOWN to close */
         .origami-close-grip {
             position: absolute;
             left: 50%;
@@ -1280,11 +1290,11 @@
             transform: translateX(-50%);
             padding: 4px 14px 3px;
             border-radius: 14px 14px 0 0;
-            background: linear-gradient(180deg, #ecd0d8 0%, #e2b3bf 100%);
-            border: 1px solid rgba(138, 62, 78, 0.25);
+            background: linear-gradient(180deg, #f3e6d6 0%, #dfc9ae 100%);
+            border: 1px solid rgba(110, 10, 22, 0.25);
             border-bottom: 0;
-            box-shadow: inset 0 1px 0 rgba(255, 250, 252, 0.6);
-            color: #550a17;
+            box-shadow: inset 0 1px 0 rgba(255, 252, 246, 0.72);
+            color: var(--burgundy-deep);
             font-size: 0.7rem;
             font-weight: 800;
             white-space: nowrap;
@@ -1301,80 +1311,15 @@
             pointer-events: auto;
         }
 
-        .origami-hint {
-            margin: 6px 0 0;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: #7c3846;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            opacity: 0.84;
-            transition: transform 0.22s ease, color 0.22s ease;
-        }
-
-        .origami-hint.is-nudge-hint {
-            color: var(--burgundy-deep);
-            transform: translateY(-2px) scale(1.03);
-        }
-
-        /* Synchronized Birthday Surprise Message below the handmade pop-up card */
-        .origami-message-reveal {
-            width: 100%;
-            max-width: 560px;
-            margin: 14px auto 0;
-            padding: 0 18px;
-            border-radius: 24px;
-            background:
-                radial-gradient(circle at 50% 0%, rgba(140, 23, 41, 0.06), transparent 60%),
-                rgba(255, 252, 247, 0.92);
-            border: 1px solid rgba(110, 10, 22, 0.20);
-            box-shadow: 0 14px 30px rgba(62, 11, 20, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-            text-align: center;
-            overflow: hidden;
-            max-height: 0;
-            opacity: 0;
-            transform: translate3d(0, 14px, 0) scale(0.96);
-            transition: max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1), padding 0.45s ease, opacity 0.42s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform, opacity;
-        }
-
-        .origami-message-reveal.is-revealed {
-            max-height: 220px;
-            padding: 20px 20px 22px;
-            opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
-        }
-
-        .origami-msg-main {
-            margin: 0 0 8px;
-            font-family: 'Amiri', serif;
-            font-size: clamp(1.38rem, 5.2vw, 1.78rem);
-            font-weight: 700;
-            color: var(--burgundy-deep);
-            line-height: 1.45;
-        }
-
-        .origami-msg-sub {
-            margin: 0;
-            font-family: 'Cairo', sans-serif;
-            font-size: clamp(0.92rem, 3.6vw, 1.04rem);
-            font-weight: 700;
-            color: var(--ink-muted);
-            line-height: 1.8;
-        }
-
         @media (max-width: 390px) {
             .origami-stage-wrap {
                 --card-w: 198px;
                 --card-h: 164px;
             }
-            .accordion-garland {
-                width: 266px;
-            }
             .acc-heart {
                 width: 68px;
-                height: 65px;
+                height: 64px;
+                margin: 0 -3.5px;
             }
         }
 
@@ -1479,13 +1424,13 @@
             }
 
             .accordion-garland {
-                width: 326px;
-                top: 104px;
+                top: 105px;
             }
 
             .acc-heart {
                 width: 84px;
-                height: 80px;
+                height: 78px;
+                margin: 0 -4.5px;
             }
 
             .ice-bear-body-svg {
@@ -1702,121 +1647,119 @@
                             </div>
                         </div>
 
-                        <!-- Hinged Rotating Cover Flap (Closed front -> Rotates 180deg UP to become Top Inside Half!) -->
-                        <div class="origami-flap" id="origamiFlap">
-                            <div class="origami-cover-front">
-                                <!-- Boutique Handmade Folded Paper Envelope + Botanical Sprigs + Hand-Pressed Scalloped Burgundy Wax Seal -->
-                                <svg class="origami-envelope-art" viewBox="0 0 240 190" preserveAspectRatio="none" aria-hidden="true">
-                                    <defs>
-                                        <linearGradient id="envTopFlap" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stop-color="#fffefd"/>
-                                            <stop offset="72%" stop-color="#faf1e6"/>
-                                            <stop offset="100%" stop-color="#f2e3d4"/>
-                                        </linearGradient>
-                                        <linearGradient id="envFlapShadow" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stop-color="rgba(104,36,48,0.16)"/>
-                                            <stop offset="100%" stop-color="rgba(104,36,48,0)"/>
-                                        </linearGradient>
-                                        <radialGradient id="waxOuter" cx="34%" cy="28%" r="72%">
-                                            <stop offset="0%" stop-color="#b5223b"/>
-                                            <stop offset="48%" stop-color="#7c0e21"/>
-                                            <stop offset="86%" stop-color="#530613"/>
-                                            <stop offset="100%" stop-color="#3c030c"/>
-                                        </radialGradient>
-                                        <radialGradient id="waxInner" cx="38%" cy="32%" r="68%">
-                                            <stop offset="0%" stop-color="#9e1930"/>
-                                            <stop offset="68%" stop-color="#690a1a"/>
-                                            <stop offset="100%" stop-color="#470510"/>
-                                        </radialGradient>
-                                        <linearGradient id="goldHeart" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0%" stop-color="#fff0c6"/>
-                                            <stop offset="45%" stop-color="#e3b668"/>
-                                            <stop offset="100%" stop-color="#b78236"/>
-                                        </linearGradient>
-                                        <filter id="waxDrop" x="-30%" y="-30%" width="160%" height="160%">
-                                            <feDropShadow dx="0" dy="3.5" stdDeviation="3.2" flood-color="#470812" flood-opacity="0.28"/>
-                                        </filter>
-                                    </defs>
-
-                                    <!-- Delicate inner hairline cardstock frame -->
-                                    <rect x="8" y="8" width="224" height="174" rx="4" fill="none" stroke="rgba(176,120,132,0.32)" stroke-width="0.9"/>
-
-                                    <!-- Faint lower side envelope fold creases -->
-                                    <path d="M 0 190 L 94 106 M 240 190 L 146 106" stroke="rgba(148,96,104,0.16)" stroke-width="1" fill="none"/>
-
-                                    <!-- Soft cast shadow right beneath the folded V-flap -->
-                                    <path d="M 0 4 L 108 99 Q 120 109 132 99 L 240 4 L 240 14 L 132 108 Q 120 118 108 108 L 0 14 Z" fill="url(#envFlapShadow)"/>
-
-                                    <!-- Folded triangular envelope upper flap -->
-                                    <path d="M 0 0 L 240 0 L 240 3 L 132 96 Q 120 106 108 96 L 0 3 Z" fill="url(#envTopFlap)" stroke="rgba(164,104,116,0.28)" stroke-width="1"/>
-
-                                    <!-- Delicate gold-stitched accent lining just inside the V-flap edge -->
-                                    <path d="M 10 3 L 109 89 Q 120 98 131 89 L 230 3" fill="none" stroke="rgba(198,150,86,0.34)" stroke-width="0.85" stroke-dasharray="2.5 3"/>
-
-                                    <!-- Delicate botanical sprigs peeking gracefully from both sides of the wax seal -->
-                                    <g opacity="0.82" fill="none" stroke-linecap="round">
-                                        <!-- Left sprig -->
-                                        <path d="M 96 90 Q 75 88 55 78" stroke="#9e6d74" stroke-width="1.05"/>
-                                        <ellipse cx="78" cy="83" rx="5.2" ry="2.3" transform="rotate(-24 78 83)" fill="#e8b8c3" stroke="#9e6d74" stroke-width="0.6"/>
-                                        <ellipse cx="67" cy="87" rx="5" ry="2.2" transform="rotate(18 67 87)" fill="#f0ccd5" stroke="#9e6d74" stroke-width="0.6"/>
-                                        <ellipse cx="58" cy="79" rx="4.4" ry="2" transform="rotate(-14 58 79)" fill="#e5b0bd" stroke="#9e6d74" stroke-width="0.6"/>
-                                        <!-- Right sprig -->
-                                        <path d="M 144 90 Q 165 88 185 78" stroke="#9e6d74" stroke-width="1.05"/>
-                                        <ellipse cx="162" cy="83" rx="5.2" ry="2.3" transform="rotate(24 162 83)" fill="#e8b8c3" stroke="#9e6d74" stroke-width="0.6"/>
-                                        <ellipse cx="173" cy="87" rx="5" ry="2.2" transform="rotate(-18 173 87)" fill="#f0ccd5" stroke="#9e6d74" stroke-width="0.6"/>
-                                        <ellipse cx="182" cy="79" rx="4.4" ry="2" transform="rotate(14 182 79)" fill="#e5b0bd" stroke="#9e6d74" stroke-width="0.6"/>
-                                        <!-- Subtle gold berry dots -->
-                                        <circle cx="84" cy="94" r="1.4" fill="#c99b52"/>
-                                        <circle cx="156" cy="94" r="1.4" fill="#c99b52"/>
-                                    </g>
-
-                                    <!-- Organic Hand-Pressed Scalloped Velvet-Burgundy Wax Seal at Flap Apex -->
-                                    <g transform="translate(120, 92)" filter="url(#waxDrop)">
-                                        <!-- Irregular organic melted wax outer rim -->
-                                        <path d="M 0 -24 C 7 -25 13 -20 18 -16 C 23 -11 25 -4 24 3 C 23 11 19 18 12 22 C 6 25 -2 24 -9 23 C -17 21 -23 14 -24 6 C -25 -2 -23 -11 -18 -17 C -13 -22 -7 -23 0 -24 Z"
-                                              fill="url(#waxOuter)" stroke="#3e040e" stroke-width="0.7"/>
-                                        <!-- Pressed circular stamp bevel -->
-                                        <circle cx="0" cy="0" r="16.5" fill="url(#waxInner)" stroke="rgba(255,214,220,0.22)" stroke-width="1.1"/>
-                                        <circle cx="0" cy="0" r="14.2" fill="none" stroke="rgba(232,188,118,0.34)" stroke-width="0.8"/>
-                                        <!-- Warm top-left glossy wax highlight -->
-                                        <path d="M -13 -9 Q -6 -16 4 -15" fill="none" stroke="rgba(255,232,236,0.34)" stroke-width="1.8" stroke-linecap="round"/>
-                                        <!-- Embossed antique-gold heart in center of wax seal -->
-                                        <path d="M 0 7.5 C -9 1 -10 -7.5 -3.6 -8.5 C -1 -8.9 0 -6.2 0 -4.8 C 0 -6.2 1 -8.9 3.6 -8.5 C 10 -7.5 9 1 0 7.5 Z"
-                                              fill="url(#goldHeart)" stroke="rgba(78,10,20,0.42)" stroke-width="0.6"/>
-                                    </g>
-                                </svg>
-
-                                <div class="origami-cover-script">
-                                    <div class="origami-cover-name" dir="ltr">For Basmala</div>
-                                    <div class="origami-cover-note">كل سنة وانتي طيبة ✦</div>
-                                </div>
-
-                                <div class="origami-pull-tab" id="origamiPullTab">
-                                    <span class="pull-chev" aria-hidden="true">⌃</span>
-                                    <span>اسحبي لأعلى</span>
-                                </div>
-                            </div>
-
-                            <div class="origami-inside-top">
-                                <div class="origami-close-grip" id="origamiCloseGrip">⌄ اسحبي لأسفل</div>
-                                <div class="paper-sheet">
-                                    <!-- 7 Hand-painted watercolor hearts arch matching Ice Bear reference! -->
-                                    <svg class="origami-arch-hearts" id="origamiArchHearts" viewBox="0 0 200 84" aria-hidden="true">
+                        <!-- Isolated 3D Flap Stage (z-index swaps cleanly at 90deg -> ZERO slicing into Ice Bear!) -->
+                        <div class="origami-flap-stage" id="origamiFlapStage">
+                            <div class="origami-flap" id="origamiFlap">
+                                <div class="origami-cover-front">
+                                    <!-- Boutique Handmade Folded Parchment Envelope + Gold/Burgundy Sprigs + Scalloped Burgundy Wax Seal -->
+                                    <svg class="origami-envelope-art" viewBox="0 0 240 190" preserveAspectRatio="none" aria-hidden="true">
                                         <defs>
-                                            <radialGradient id="wcH1" cx="35%" cy="30%" r="70%">
-                                                <stop offset="0%" stop-color="#f7a8b8"/>
-                                                <stop offset="62%" stop-color="#d65a74"/>
-                                                <stop offset="100%" stop-color="#96233c"/>
+                                            <linearGradient id="envTopFlap" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#fffefd"/>
+                                                <stop offset="72%" stop-color="#f7ede0"/>
+                                                <stop offset="100%" stop-color="#ecddc9"/>
+                                            </linearGradient>
+                                            <linearGradient id="envFlapShadow" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="rgba(71,6,9,0.15)"/>
+                                                <stop offset="100%" stop-color="rgba(71,6,9,0)"/>
+                                            </linearGradient>
+                                            <radialGradient id="waxOuter" cx="34%" cy="28%" r="72%">
+                                                <stop offset="0%" stop-color="#a81d34"/>
+                                                <stop offset="48%" stop-color="#6e0a16"/>
+                                                <stop offset="86%" stop-color="#4d060e"/>
+                                                <stop offset="100%" stop-color="#360308"/>
                                             </radialGradient>
+                                            <radialGradient id="waxInner" cx="38%" cy="32%" r="68%">
+                                                <stop offset="0%" stop-color="#8f1528"/>
+                                                <stop offset="68%" stop-color="#610814"/>
+                                                <stop offset="100%" stop-color="#43050c"/>
+                                            </radialGradient>
+                                            <linearGradient id="goldHeart" x1="0" y1="0" x2="1" y2="1">
+                                                <stop offset="0%" stop-color="#fff1c8"/>
+                                                <stop offset="45%" stop-color="#e3b668"/>
+                                                <stop offset="100%" stop-color="#b47f32"/>
+                                            </linearGradient>
+                                            <filter id="waxDrop" x="-30%" y="-30%" width="160%" height="160%">
+                                                <feDropShadow dx="0" dy="3.5" stdDeviation="3.2" flood-color="#470609" flood-opacity="0.28"/>
+                                            </filter>
                                         </defs>
-                                        <g transform="translate(18,56) scale(0.85) rotate(-14)"><path class="wc-heart" style="--hd:0s"    d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.2"/></g>
-                                        <g transform="translate(44,34) scale(1.05) rotate(-9)"><path class="wc-heart" style="--hd:0.3s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.2"/></g>
-                                        <g transform="translate(72,19) scale(0.90) rotate(-5)"><path class="wc-heart" style="--hd:0.6s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.2"/></g>
-                                        <g transform="translate(100,15) scale(1.26)"><path class="wc-heart" style="--hd:0.2s"           d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.1"/></g>
-                                        <g transform="translate(128,19) scale(0.95) rotate(6)"><path class="wc-heart" style="--hd:0.5s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.2"/></g>
-                                        <g transform="translate(156,34) scale(1.05) rotate(11)"><path class="wc-heart" style="--hd:0.8s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.2"/></g>
-                                        <g transform="translate(182,56) scale(0.85) rotate(15)"><path class="wc-heart" style="--hd:0.4s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#5c1a28" stroke-width="1.2"/></g>
+
+                                        <!-- Delicate inner antique-gold hairline frame -->
+                                        <rect x="8" y="8" width="224" height="174" rx="4" fill="none" stroke="rgba(158,115,57,0.34)" stroke-width="0.9"/>
+
+                                        <!-- Faint lower side envelope fold creases -->
+                                        <path d="M 0 190 L 94 106 M 240 190 L 146 106" stroke="rgba(124,84,56,0.18)" stroke-width="1" fill="none"/>
+
+                                        <!-- Soft cast shadow right beneath the folded V-flap -->
+                                        <path d="M 0 4 L 108 99 Q 120 109 132 99 L 240 4 L 240 14 L 132 108 Q 120 118 108 108 L 0 14 Z" fill="url(#envFlapShadow)"/>
+
+                                        <!-- Folded triangular envelope upper flap -->
+                                        <path d="M 0 0 L 240 0 L 240 3 L 132 96 Q 120 106 108 96 L 0 3 Z" fill="url(#envTopFlap)" stroke="rgba(148,104,68,0.30)" stroke-width="1"/>
+
+                                        <!-- Delicate antique-gold stitched accent lining just inside the V-flap edge -->
+                                        <path d="M 10 3 L 109 89 Q 120 98 131 89 L 230 3" fill="none" stroke="rgba(184,137,74,0.44)" stroke-width="0.85" stroke-dasharray="2.5 3"/>
+
+                                        <!-- Delicate antique-gold & muted burgundy sprigs peeking from both sides of wax seal -->
+                                        <g opacity="0.86" fill="none" stroke-linecap="round">
+                                            <!-- Left sprig -->
+                                            <path d="M 96 90 Q 75 88 55 78" stroke="#9e7339" stroke-width="1.05"/>
+                                            <ellipse cx="78" cy="83" rx="5.2" ry="2.3" transform="rotate(-24 78 83)" fill="#d8be9e" stroke="#9e7339" stroke-width="0.6"/>
+                                            <ellipse cx="67" cy="87" rx="5" ry="2.2" transform="rotate(18 67 87)" fill="#8f2436" stroke="#6e0a16" stroke-width="0.55" opacity="0.72"/>
+                                            <ellipse cx="58" cy="79" rx="4.4" ry="2" transform="rotate(-14 58 79)" fill="#e2cbb0" stroke="#9e7339" stroke-width="0.6"/>
+                                            <!-- Right sprig -->
+                                            <path d="M 144 90 Q 165 88 185 78" stroke="#9e7339" stroke-width="1.05"/>
+                                            <ellipse cx="162" cy="83" rx="5.2" ry="2.3" transform="rotate(24 162 83)" fill="#d8be9e" stroke="#9e7339" stroke-width="0.6"/>
+                                            <ellipse cx="173" cy="87" rx="5" ry="2.2" transform="rotate(-18 173 87)" fill="#8f2436" stroke="#6e0a16" stroke-width="0.55" opacity="0.72"/>
+                                            <ellipse cx="182" cy="79" rx="4.4" ry="2" transform="rotate(14 182 79)" fill="#e2cbb0" stroke="#9e7339" stroke-width="0.6"/>
+                                            <!-- Antique gold berry accents -->
+                                            <circle cx="84" cy="94" r="1.4" fill="#c4944d"/>
+                                            <circle cx="156" cy="94" r="1.4" fill="#c4944d"/>
+                                        </g>
+
+                                        <!-- Organic Hand-Pressed Scalloped Velvet-Burgundy Wax Seal at Flap Apex -->
+                                        <g transform="translate(120, 92)" filter="url(#waxDrop)">
+                                            <path d="M 0 -24 C 7 -25 13 -20 18 -16 C 23 -11 25 -4 24 3 C 23 11 19 18 12 22 C 6 25 -2 24 -9 23 C -17 21 -23 14 -24 6 C -25 -2 -23 -11 -18 -17 C -13 -22 -7 -23 0 -24 Z"
+                                                  fill="url(#waxOuter)" stroke="#38040a" stroke-width="0.7"/>
+                                            <circle cx="0" cy="0" r="16.5" fill="url(#waxInner)" stroke="rgba(248,218,176,0.22)" stroke-width="1.1"/>
+                                            <circle cx="0" cy="0" r="14.2" fill="none" stroke="rgba(228,186,100,0.38)" stroke-width="0.8"/>
+                                            <path d="M -13 -9 Q -6 -16 4 -15" fill="none" stroke="rgba(255,236,220,0.32)" stroke-width="1.8" stroke-linecap="round"/>
+                                            <path d="M 0 7.5 C -9 1 -10 -7.5 -3.6 -8.5 C -1 -8.9 0 -6.2 0 -4.8 C 0 -6.2 1 -8.9 3.6 -8.5 C 10 -7.5 9 1 0 7.5 Z"
+                                                  fill="url(#goldHeart)" stroke="rgba(71,6,9,0.42)" stroke-width="0.6"/>
+                                        </g>
                                     </svg>
+
+                                    <div class="origami-cover-script">
+                                        <div class="origami-cover-name" dir="ltr">For Basmala</div>
+                                        <div class="origami-cover-note">كل سنة وانتي طيبة ✦</div>
+                                    </div>
+
+                                    <div class="origami-pull-tab" id="origamiPullTab">
+                                        <span class="pull-chev" aria-hidden="true">⌃</span>
+                                        <span>اسحبي لأعلى</span>
+                                    </div>
+                                </div>
+
+                                <div class="origami-inside-top">
+                                    <div class="origami-close-grip" id="origamiCloseGrip">⌄ اسحبي لأسفل</div>
+                                    <div class="paper-sheet">
+                                        <!-- 7 Velvet-Burgundy Watercolor Hearts arching above Ice Bear's head -->
+                                        <svg class="origami-arch-hearts" id="origamiArchHearts" viewBox="0 0 200 84" aria-hidden="true">
+                                            <defs>
+                                                <radialGradient id="wcH1" cx="35%" cy="30%" r="72%">
+                                                    <stop offset="0%" stop-color="#b83449"/>
+                                                    <stop offset="56%" stop-color="#7c0f20"/>
+                                                    <stop offset="100%" stop-color="#4c0610"/>
+                                                </radialGradient>
+                                            </defs>
+                                            <g transform="translate(18,56) scale(0.85) rotate(-14)"><path class="wc-heart" style="--hd:0s"    d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#3c040b" stroke-width="1.1"/></g>
+                                            <g transform="translate(44,34) scale(1.05) rotate(-9)"><path class="wc-heart" style="--hd:0.3s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#3c040b" stroke-width="1.1"/></g>
+                                            <g transform="translate(72,19) scale(0.90) rotate(-5)"><path class="wc-heart" style="--hd:0.6s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#3c040b" stroke-width="1.1"/></g>
+                                            <g transform="translate(100,15) scale(1.26)"><path class="wc-heart" style="--hd:0.2s"           d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#3c040b" stroke-width="1.05"/></g>
+                                            <g transform="translate(128,19) scale(0.95) rotate(6)"><path class="wc-heart" style="--hd:0.5s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#3c040b" stroke-width="1.1"/></g>
+                                            <g transform="translate(156,34) scale(1.05) rotate(11)"><path class="wc-heart" style="--hd:0.8s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#3c040b" stroke-width="1.1"/></g>
+                                            <g transform="translate(182,56) scale(0.85) rotate(15)"><path class="wc-heart" style="--hd:0.4s" d="M0 7 C-9 -1 -10 -10 0 -4 C10 -10 9 -1 0 7 Z" fill="url(#wcH1)" stroke="#3c040b" stroke-width="1.1"/></g>
+                                        </svg>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1884,61 +1827,59 @@
                                     <!-- Signature curved cheek line & tiny sweet smile -->
                                     <path d="M107 79 C114 85 113 96 105 103" fill="none" stroke="#2c2624" stroke-width="2.1" stroke-linecap="round"/>
                                     <path d="M84 96 Q90 100 96 95" fill="none" stroke="#2c2624" stroke-width="2.1" stroke-linecap="round"/>
-                                    <!-- Soft rosy blush hint -->
-                                    <ellipse cx="64" cy="83" rx="6.5" ry="4" fill="rgba(222, 118, 138, 0.28)"/>
-                                    <ellipse cx="116" cy="83" rx="6.5" ry="4" fill="rgba(222, 118, 138, 0.28)"/>
+                                    <!-- Soft warm wine-blush hint -->
+                                    <ellipse cx="64" cy="83" rx="6.5" ry="4" fill="rgba(148, 44, 58, 0.16)"/>
+                                    <ellipse cx="116" cy="83" rx="6.5" ry="4" fill="rgba(148, 44, 58, 0.16)"/>
 
                                     <!-- Cute chubby bear feet toe-lines -->
                                     <path d="M47 251 L48 242 M57 253 L58 243" stroke="#2c2624" stroke-width="2.2" stroke-linecap="round"/>
                                     <path d="M123 253 L122 243 M133 251 L132 242" stroke="#2c2624" stroke-width="2.2" stroke-linecap="round"/>
                                 </svg>
 
-                                <!-- 4-Heart Watercolor Zigzag Accordion Paper Banner held by Ice Bear! -->
+                                <!-- Seamlessly Connected 4-Heart Parchment & Burgundy Zigzag Accordion Paper Chain! -->
                                 <div class="accordion-garland" id="accordionGarland">
                                     <div class="acc-heart" id="accHeart0">
                                         <svg viewBox="0 0 86 80" aria-hidden="true">
-                                            <path d="M43 73 C10 50 4 24 19 11 C31 2 41 11 43 20 C45 11 55 2 67 11 C82 24 76 50 43 73 Z" fill="#f2c4ce" stroke="#a63c54" stroke-width="1.5"/>
-                                            <path d="M43 70 C15 49 10 26 22 14 C31 7 40 14 43 22 C46 14 55 7 64 14 C76 26 71 49 43 70 Z" fill="rgba(255,244,246,0.45)"/>
-                                            <circle cx="24" cy="22" r="2.2" fill="#9c1c35"/><circle cx="64" cy="24" r="1.8" fill="#9c1c35"/><circle cx="44" cy="60" r="1.7" fill="#9c1c35"/>
-                                            <text x="43" y="42" text-anchor="middle" dominant-baseline="central" font-family="'Amiri', serif" font-weight="700" font-size="16" fill="#3a060f">كل سنة</text>
+                                            <path d="M43 74 C14 55 1 38 1 23 C1 10 12 3 24 3 C33 3 40 9 43 17 C46 9 53 3 62 3 C74 3 85 10 85 23 C85 38 72 55 43 74 Z" fill="#f6ebde" stroke="#781122" stroke-width="1.6" stroke-linejoin="round"/>
+                                            <path d="M43 69 C18 52 6 37 6 24 C6 13 15 7 25 7 C33 7 39 12 43 19 C47 12 53 7 61 7 C71 7 80 13 80 24 C80 37 68 52 43 69 Z" fill="rgba(255,252,247,0.52)" stroke="rgba(184,137,74,0.34)" stroke-width="0.75"/>
+                                            <line x1="2.2" y1="20" x2="2.2" y2="33" stroke="rgba(110,10,22,0.22)" stroke-width="1.2" stroke-linecap="round"/>
+                                            <circle cx="21" cy="18" r="2.0" fill="#781122"/><circle cx="65" cy="19" r="1.7" fill="#b8894a"/><circle cx="43" cy="61" r="1.6" fill="#781122"/>
+                                            <text x="43" y="40" text-anchor="middle" dominant-baseline="central" font-family="'Amiri', serif" font-weight="700" font-size="16" fill="#3e050b">كل سنة</text>
                                         </svg>
                                     </div>
                                     <div class="acc-heart" id="accHeart1">
                                         <svg viewBox="0 0 86 80" aria-hidden="true">
-                                            <path d="M43 73 C10 50 4 24 19 11 C31 2 41 11 43 20 C45 11 55 2 67 11 C82 24 76 50 43 73 Z" fill="#ebb2bf" stroke="#a63c54" stroke-width="1.5"/>
-                                            <path d="M43 70 C15 49 10 26 22 14 C31 7 40 14 43 22 C46 14 55 7 64 14 C76 26 71 49 43 70 Z" fill="rgba(255,244,246,0.38)"/>
-                                            <circle cx="22" cy="26" r="1.9" fill="#9c1c35"/><circle cx="62" cy="21" r="2.1" fill="#9c1c35"/><circle cx="43" cy="61" r="1.7" fill="#9c1c35"/>
-                                            <text x="43" y="42" text-anchor="middle" dominant-baseline="central" font-family="'Amiri', serif" font-weight="700" font-size="17" fill="#3a060f">وانتي</text>
+                                            <path d="M43 74 C14 55 1 38 1 23 C1 10 12 3 24 3 C33 3 40 9 43 17 C46 9 53 3 62 3 C74 3 85 10 85 23 C85 38 72 55 43 74 Z" fill="#efe0cf" stroke="#781122" stroke-width="1.6" stroke-linejoin="round"/>
+                                            <path d="M43 69 C18 52 6 37 6 24 C6 13 15 7 25 7 C33 7 39 12 43 19 C47 12 53 7 61 7 C71 7 80 13 80 24 C80 37 68 52 43 69 Z" fill="rgba(255,252,247,0.44)" stroke="rgba(184,137,74,0.34)" stroke-width="0.75"/>
+                                            <line x1="2.2" y1="20" x2="2.2" y2="33" stroke="rgba(110,10,22,0.22)" stroke-width="1.2" stroke-linecap="round"/>
+                                            <line x1="83.8" y1="20" x2="83.8" y2="33" stroke="rgba(110,10,22,0.22)" stroke-width="1.2" stroke-linecap="round"/>
+                                            <circle cx="20" cy="20" r="1.7" fill="#b8894a"/><circle cx="65" cy="18" r="2.0" fill="#781122"/><circle cx="43" cy="61" r="1.6" fill="#781122"/>
+                                            <text x="43" y="40" text-anchor="middle" dominant-baseline="central" font-family="'Amiri', serif" font-weight="700" font-size="17" fill="#3e050b">وانتي</text>
                                         </svg>
                                     </div>
                                     <div class="acc-heart" id="accHeart2">
                                         <svg viewBox="0 0 86 80" aria-hidden="true">
-                                            <path d="M43 73 C10 50 4 24 19 11 C31 2 41 11 43 20 C45 11 55 2 67 11 C82 24 76 50 43 73 Z" fill="#f0bcc8" stroke="#a63c54" stroke-width="1.5"/>
-                                            <path d="M43 70 C15 49 10 26 22 14 C31 7 40 14 43 22 C46 14 55 7 64 14 C76 26 71 49 43 70 Z" fill="rgba(255,244,246,0.42)"/>
-                                            <circle cx="25" cy="21" r="2.1" fill="#9c1c35"/><circle cx="63" cy="26" r="1.9" fill="#9c1c35"/><circle cx="43" cy="61" r="1.7" fill="#9c1c35"/>
-                                            <text x="43" y="42" text-anchor="middle" dominant-baseline="central" font-family="'Amiri', serif" font-weight="700" font-size="17.5" fill="#3a060f">طيبة</text>
+                                            <path d="M43 74 C14 55 1 38 1 23 C1 10 12 3 24 3 C33 3 40 9 43 17 C46 9 53 3 62 3 C74 3 85 10 85 23 C85 38 72 55 43 74 Z" fill="#f5e8da" stroke="#781122" stroke-width="1.6" stroke-linejoin="round"/>
+                                            <path d="M43 69 C18 52 6 37 6 24 C6 13 15 7 25 7 C33 7 39 12 43 19 C47 12 53 7 61 7 C71 7 80 13 80 24 C80 37 68 52 43 69 Z" fill="rgba(255,252,247,0.48)" stroke="rgba(184,137,74,0.34)" stroke-width="0.75"/>
+                                            <line x1="2.2" y1="20" x2="2.2" y2="33" stroke="rgba(110,10,22,0.22)" stroke-width="1.2" stroke-linecap="round"/>
+                                            <line x1="83.8" y1="20" x2="83.8" y2="33" stroke="rgba(110,10,22,0.22)" stroke-width="1.2" stroke-linecap="round"/>
+                                            <circle cx="21" cy="18" r="2.0" fill="#781122"/><circle cx="65" cy="20" r="1.7" fill="#b8894a"/><circle cx="43" cy="61" r="1.6" fill="#781122"/>
+                                            <text x="43" y="40" text-anchor="middle" dominant-baseline="central" font-family="'Amiri', serif" font-weight="700" font-size="17.5" fill="#3e050b">طيبة</text>
                                         </svg>
                                     </div>
                                     <div class="acc-heart" id="accHeart3">
                                         <svg viewBox="0 0 86 80" aria-hidden="true">
-                                            <path d="M43 73 C10 50 4 24 19 11 C31 2 41 11 43 20 C45 11 55 2 67 11 C82 24 76 50 43 73 Z" fill="#e8a7b6" stroke="#a63c54" stroke-width="1.5"/>
-                                            <path d="M43 70 C15 49 10 26 22 14 C31 7 40 14 43 22 C46 14 55 7 64 14 C76 26 71 49 43 70 Z" fill="rgba(255,244,246,0.38)"/>
-                                            <circle cx="23" cy="24" r="1.9" fill="#9c1c35"/><circle cx="62" cy="22" r="2.2" fill="#9c1c35"/><circle cx="43" cy="60" r="1.8" fill="#9c1c35"/>
-                                            <text x="43" y="42" text-anchor="middle" dominant-baseline="central" font-family="'Amiri', serif" font-weight="700" font-size="14.5" fill="#3a060f">يا بسبوسة</text>
+                                            <path d="M43 74 C14 55 1 38 1 23 C1 10 12 3 24 3 C33 3 40 9 43 17 C46 9 53 3 62 3 C74 3 85 10 85 23 C85 38 72 55 43 74 Z" fill="#ebd9c6" stroke="#781122" stroke-width="1.6" stroke-linejoin="round"/>
+                                            <path d="M43 69 C18 52 6 37 6 24 C6 13 15 7 25 7 C33 7 39 12 43 19 C47 12 53 7 61 7 C71 7 80 13 80 24 C80 37 68 52 43 69 Z" fill="rgba(255,252,247,0.42)" stroke="rgba(184,137,74,0.34)" stroke-width="0.75"/>
+                                            <line x1="83.8" y1="20" x2="83.8" y2="33" stroke="rgba(110,10,22,0.22)" stroke-width="1.2" stroke-linecap="round"/>
+                                            <circle cx="20" cy="20" r="1.7" fill="#b8894a"/><circle cx="65" cy="18" r="2.0" fill="#781122"/><circle cx="43" cy="61" r="1.6" fill="#781122"/>
+                                            <text x="43" y="40" text-anchor="middle" dominant-baseline="central" font-family="'Amiri', serif" font-weight="700" font-size="14.5" fill="#3e050b">يا بسبوسة</text>
                                         </svg>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <div class="origami-hint" id="origamiHint">امسكي الورقة واسحبيها لأعلى ✦</div>
-
-                <!-- Synchronized Surprise Birthday Message Revealed with Card Opening -->
-                <div class="origami-message-reveal" id="origamiMessageReveal" aria-live="polite">
-                    <p class="origami-msg-main">كل سنة وانتي طيبة يا بسبوسة ♥🥳</p>
-                    <p class="origami-msg-sub">يا رب تكون سنة جميلة عليكي، مليانة فرحة وضحك وذكريات متتنسيش.</p>
                 </div>
             </div>
 
@@ -5476,6 +5417,7 @@
         (function initOrigamiPopupCard() {
             const stage = document.getElementById('origamiStage');
             const card3d = document.getElementById('origamiCard3d');
+            const flapStage = document.getElementById('origamiFlapStage');
             const flap = document.getElementById('origamiFlap');
             const deskShadow = document.getElementById('origamiDeskShadow');
             const foldShadow = document.getElementById('origamiFoldShadow');
@@ -5492,8 +5434,6 @@
                 document.getElementById('accHeart2'),
                 document.getElementById('accHeart3')
             ];
-            const hint = document.getElementById('origamiHint');
-            const msgReveal = document.getElementById('origamiMessageReveal');
 
             if (!stage || !flap || !popupLayer || !bearRig) return;
 
@@ -5547,15 +5487,19 @@
                 //    when open (p=1) sit naturally at y=0 showing full 2*H vertical handmade card!
                 const cardH = flap.offsetHeight || 176;
                 const shiftY = -(1 - progress) * (cardH * 0.44);
-                const cardTilt = Math.sin(progress * Math.PI) * 6;
                 if (card3d) {
-                    card3d.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) rotateX(${cardTilt.toFixed(2)}deg)`;
+                    card3d.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
                 }
 
-                // 2) Rotating top flap: 0deg (flat shut) -> 180deg (fully flat upward so Ice Bear pops cleanly in front!)
+                // 2) Isolated rotating top flap: 0deg (flat shut) -> 180deg (fully flat upward!)
+                //    Because .origami-card-3d is flat-composited, swapping z-index at exact 90deg (p = 0.5)
+                //    guarantees ZERO 3D Z-buffer plane slicing into Ice Bear at EVERY angle!
                 const flapAngle = progress * 180;
+                const flapRad = (flapAngle * Math.PI) / 180;
                 flap.style.transform = `rotateX(${flapAngle.toFixed(2)}deg)`;
-                flap.style.zIndex = progress > 0.44 ? '5' : '12';
+                if (flapStage) {
+                    flapStage.style.zIndex = progress > 0.5 ? '4' : '20';
+                }
 
                 // 3) Dynamic paper shadows (soft desk shadow grows upward as card unfolds; crease shadow peaks at 90deg!)
                 if (deskShadow) {
@@ -5566,76 +5510,82 @@
                     deskShadow.style.opacity = (0.72 + progress * 0.25).toFixed(2);
                 }
                 if (foldShadow) {
-                    foldShadow.style.opacity = (Math.sin(progress * Math.PI) * 0.58).toFixed(3);
+                    foldShadow.style.opacity = (Math.sin(progress * Math.PI) * 0.52).toFixed(3);
                 }
 
-                // 4) Inside top arch of 7 painted watercolor hearts blooming into view (p: 0.48 -> 1.0)
+                // 4) Inside top arch of 7 burgundy watercolor hearts blooming into view (p: 0.54 -> 1.0)
                 if (archHearts) {
-                    const hp = easeOutCubic((progress - 0.46) / 0.54);
+                    const hp = easeOutCubic((progress - 0.54) / 0.46);
                     archHearts.style.opacity = hp.toFixed(3);
-                    archHearts.style.transform = `translateX(-50%) scale(${(0.74 + hp * 0.26).toFixed(3)}) translateY(${((1 - hp) * 10).toFixed(1)}px)`;
+                    archHearts.style.transform = `translateX(-50%) scale(${(0.76 + hp * 0.24).toFixed(3)}) translateY(${((1 - hp) * 10).toFixed(1)}px)`;
                 }
 
-                // 5) 3D Pop-Up Ice Bear + Hinged Arms + 4-Heart Accordion Garland!
-                //    Strictly hidden while closed (p <= 0.12) so NOTHING leaks through the closed cover!
-                if (progress <= 0.12) {
+                // 5) 3D Pop-Up Ice Bear + Hinged Arms + Connected 4-Heart Accordion Chain!
+                //    Dynamically clipped strictly to the real moving edge of the unfolding paper so
+                //    Ice Bear NEVER gets cut in half by the flap and NEVER pokes above the moving fold!
+                if (progress <= 0.16) {
                     popupLayer.style.opacity = '0';
                     popupLayer.style.visibility = 'hidden';
-                    popupLayer.style.zIndex = '4';
-                    popupLayer.style.transform = 'translateX(-50%) translateZ(0px)';
+                    popupLayer.style.clipPath = 'inset(100% -120px -40px -120px)';
                 } else {
-                    const pop = easeOutCubic((progress - 0.16) / 0.84);
-                    const vis = clamp01((progress - 0.12) / 0.22);
+                    const vis = clamp01((progress - 0.16) / 0.20);
                     popupLayer.style.visibility = 'visible';
                     popupLayer.style.opacity = vis.toFixed(3);
-                    // Lift popup layer cleanly in +Z well in front of BOTH top & bottom paper halves once flap passes 72deg!
-                    const layerZ = progress > 0.42 ? (14 + pop * 34) : 2;
-                    popupLayer.style.zIndex = progress > 0.42 ? '30' : '6';
-                    popupLayer.style.transform = `translateX(-50%) translateZ(${layerZ.toFixed(1)}px)`;
 
-                    const standTilt = (1 - pop) * 56;
-                    const sc = 0.80 + pop * 0.20;
-                    bearRig.style.transform = `translate3d(0, ${((1 - pop) * 24).toFixed(1)}px, 0px) rotateX(${standTilt.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+                    // Perspective-exact Y of the visible upper edge of the opened card interior inside .origami-card-3d
+                    // (matches .origami-flap-stage perspective: 1150px to sub-pixel precision across 0deg..180deg!)
+                    const flapDy = cardH * Math.cos(flapRad);
+                    const flapDz = cardH * Math.sin(flapRad);
+                    const projectedDy = flapDy * (1150 / Math.max(200, 1150 - flapDz));
+                    const interiorTopY = cardH + projectedDy;
+                    const popupTopY = popupLayer.offsetTop || (cardH - 104);
+                    const clipTopPx = Math.max(0, interiorTopY - popupTopY);
+                    popupLayer.style.clipPath = progress >= 0.99
+                        ? 'none'
+                        : `inset(${clipTopPx.toFixed(1)}px -120px -40px -120px)`;
+
+                    const upperPop = easeOutCubic((progress - 0.50) / 0.50);
+                    const bodyScale = 0.92 + upperPop * 0.08;
+                    const bodyY = (1 - upperPop) * 12;
+                    bearRig.style.transform = `translate3d(0, ${bodyY.toFixed(1)}px, 0) scale(${bodyScale.toFixed(3)})`;
 
                     if (bearShadow) {
-                        bearShadow.style.opacity = (pop * 0.92).toFixed(3);
-                        bearShadow.style.transform = `translateX(-50%) translateZ(-8px) translateY(${(pop * 7).toFixed(1)}px) scale(${(0.88 + pop * 0.14).toFixed(3)})`;
+                        bearShadow.style.opacity = (0.28 + upperPop * 0.64).toFixed(3);
+                        bearShadow.style.transform = `translateX(-50%) translateY(${(upperPop * 6).toFixed(1)}px) scale(${(0.90 + upperPop * 0.12).toFixed(3)})`;
                     }
 
-                    // Outstretched Ice Bear arms unfold outward from folded-inward (+/-82deg) -> open wide (0deg)!
-                    const armOpen = easeOutCubic((progress - 0.28) / 0.70);
-                    const armDeg = (1 - armOpen) * 82;
-                    if (armL) armL.style.transform = `rotateY(${armDeg.toFixed(1)}deg)`;
-                    if (armR) armR.style.transform = `rotateY(${(-armDeg).toFixed(1)}deg)`;
+                    // Outstretched Ice Bear arms & connected 4-heart accordion chain stay neatly tucked inside
+                    // while card is below 90deg (p <= 0.52), then dramatically unfurl across p = 0.52 -> 1.0!
+                    const armOpen = easeOutCubic((progress - 0.52) / 0.46);
+                    const armDeg = (1 - armOpen) * 86;
+                    const armVis = clamp01((progress - 0.50) / 0.14);
+                    if (armL) {
+                        armL.style.opacity = armVis.toFixed(3);
+                        armL.style.transform = `rotateY(${armDeg.toFixed(1)}deg)`;
+                    }
+                    if (armR) {
+                        armR.style.opacity = armVis.toFixed(3);
+                        armR.style.transform = `rotateY(${(-armDeg).toFixed(1)}deg)`;
+                    }
 
-                    // 4-Heart Zigzag Accordion Garland unfolds smoothly in 3D pleats across Ice Bear's open paws!
-                    const accOpen = easeOutCubic((progress - 0.34) / 0.66);
-                    const pleatDeg = (1 - accOpen) * 78 + accOpen * 5;
-                    const spreadX = 0.24 + accOpen * 0.76;
-                    const accZ = 6 + accOpen * 22;
+                    const accOpen = easeOutCubic((progress - 0.54) / 0.46);
+                    const pleatDeg = (1 - accOpen) * 76 + accOpen * 4;
+                    const spreadX = 0.18 + accOpen * 0.82;
                     if (garland) {
-                        garland.style.transform = `translateX(-50%) translate3d(0, ${((1 - accOpen) * 14).toFixed(1)}px, ${accZ.toFixed(1)}px) scaleX(${spreadX.toFixed(3)})`;
-                        garland.style.opacity = clamp01((progress - 0.28) / 0.24).toFixed(3);
+                        garland.style.transform = `translateX(-50%) translate3d(0, ${((1 - accOpen) * 10).toFixed(1)}px, 28px) scaleX(${spreadX.toFixed(3)})`;
+                        garland.style.opacity = clamp01((progress - 0.52) / 0.16).toFixed(3);
                     }
                     hearts.forEach((hEl, idx) => {
                         if (!hEl) return;
                         const sign = idx % 2 === 0 ? 1 : -1;
-                        const tiltZ = sign * (1 - accOpen) * 6 + (idx === 0 ? -4 : idx === 3 ? 4 : 0) * accOpen;
+                        const tiltZ = sign * (1 - accOpen) * 4 + (idx === 0 ? -3 : idx === 3 ? 3 : 0) * accOpen;
                         hEl.style.transform = `rotateY(${(sign * pleatDeg).toFixed(1)}deg) rotateZ(${tiltZ.toFixed(1)}deg)`;
                     });
                 }
 
-                // 6) Synchronized Surprise Birthday Message & State Classes
+                // 6) State class & one-time celebration confetti when opened
                 const isOpen = progress >= 0.88;
                 stage.classList.toggle('is-open', isOpen);
-                if (msgReveal) {
-                    msgReveal.classList.toggle('is-revealed', progress >= 0.76);
-                }
-                if (hint) {
-                    hint.textContent = isOpen
-                        ? 'اسحبي الورقة لأسفل لإغلاق الكارت ⌄'
-                        : 'امسكي الورقة واسحبيها لأعلى ✦';
-                }
 
                 if (isOpen && !celebratedOnce) {
                     celebratedOnce = true;
@@ -5644,7 +5594,7 @@
                             particleCount: 95,
                             spread: 74,
                             origin: { y: 0.62 },
-                            colors: ['#6e0a16', '#d45d75', '#c99a52', '#fff7ee']
+                            colors: ['#6e0a16', '#8a1120', '#c99a52', '#f3e6d6']
                         });
                     }
                 }
@@ -5662,11 +5612,9 @@
                 playPaperRustle(0.18);
 
                 if (pullTab) pullTab.classList.add('is-nudge-hint');
-                if (hint) hint.classList.add('is-nudge-hint');
                 clearTimeout(nudgeTimer);
                 nudgeTimer = setTimeout(() => {
                     if (pullTab) pullTab.classList.remove('is-nudge-hint');
-                    if (hint) hint.classList.remove('is-nudge-hint');
                 }, 650);
 
                 function step(now) {
